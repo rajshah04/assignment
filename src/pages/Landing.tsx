@@ -1,6 +1,10 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { readProfile } from '../services/auth'
 
 export function Landing() {
+  const { pathname } = useLocation()
+  if (pathname === '/website') return null
+  const session = readProfile('session')
   return (
     <main className="landing font-inter text-type-7">
       <header className="flex items-center justify-between bg-paint-f5f5f5 px-space-24 py-space-16">
@@ -9,10 +13,16 @@ export function Landing() {
           {[1, 2, 3, 4].map(n => <span key={n}>Nav {n}</span>)}
         </nav>
         <div className="landing-actions flex items-center justify-end">
+          {session ? <>
+            {session.photo && <img className="size-space-32 rounded-full" src={session.photo} alt="" />}
+            <span>{session.firstName} {session.lastName}</span>
+            <button onClick={() => { localStorage.removeItem('auth.session'); location.assign('/') }}>Log Out</button>
+          </> : <>
           <Link to="/login/email" className="text-paint-000100">Sign In</Link>
           <Link to="/login/email" className="rounded-radius-4 bg-paint-1e1e1e px-space-16 py-space-8 text-surface">
             Join as a Creator
           </Link>
+          </>}
         </div>
       </header>
       <section className="hero flex flex-col items-center gap-space-20 bg-paint-fafafa px-space-24 py-space-96 text-center">
@@ -22,7 +32,7 @@ export function Landing() {
           Placeholder supporting copy for the dummy landing page. This text stands in for real messaging until content is finalized.
         </p>
         <div className="flex gap-space-12 bg-surface">
-          <Link to="/login/email" className="rounded-radius-4 bg-paint-4d4d4d px-space-24 py-space-12 text-surface">Get Started</Link>
+          <Link to={session ? '/website' : '/login/email'} className="rounded-radius-4 bg-paint-4d4d4d px-space-24 py-space-12 text-surface">{session ? 'Your Website' : 'Get Started'}</Link>
           <button className="rounded-radius-4 border border-paint-b3b3b3 px-space-24 py-space-12 text-paint-4d4d4d">Learn More</button>
         </div>
         <div className="hero-image grid place-items-center bg-paint-d9d9d9 text-paint-8c8c8c">IMAGE PLACEHOLDER</div>

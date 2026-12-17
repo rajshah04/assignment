@@ -4,7 +4,7 @@ const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || '
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   page.setDefaultTimeout(5000)
-  await page.goto(process.env.BASE_URL || 'http://127.0.0.1:5173')
+  await page.goto(process.env.BASE_URL || 'http://localhost:5173')
   const button = name => page.getByRole('button', { name })
   const contact = page.locator('#contact')
   const link = name => page.getByRole('link', { name })
@@ -75,11 +75,13 @@ try {
   await button('Verify').click()
   await expect(page).toHaveURL(/\/profile$/)
   for (const provider of ['Google', 'Apple']) {
+    await page.keyboard.press('Escape')
     await link('Sign In').click()
     await button(provider).click()
     await expect(button(provider)).toHaveAttribute('aria-busy', 'true')
     await expect(page).toHaveURL(/\/profile$/)
   }
+  await page.keyboard.press('Escape')
   await link('Sign In').click()
   await contact.fill('bad')
   await contact.press('Enter')

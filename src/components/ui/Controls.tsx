@@ -21,13 +21,13 @@ export function SocialButton({ provider, ...props }: ButtonProps & { provider: '
   )
 }
 
-export function BackButton() {
-  return <Link to="/login/phone" replace aria-label="Back to mobile number"><img src="/auth/back.svg" alt="" /></Link>
+export function BackButton({ to = '/login/phone', label = 'Back to mobile number' }) {
+  return <Link to={to} replace aria-label={label} className="self-start"><img src="/auth/back.svg" alt="" /></Link>
 }
 
-export function ErrorText({ children }: { children: string }) {
+export function ErrorText({ children, id = 'auth-error' }: { children: string; id?: string }) {
   return (
-    <p role="alert" id="auth-error" className="flex items-center gap-space-6 font-inter text-type-5 text-error">
+    <p role="alert" id={id} className="flex items-center gap-space-6 font-inter text-type-5 text-error">
       <img src="/auth/warning.svg" alt="" className="size-space-14" />
       {children}
     </p>

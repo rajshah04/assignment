@@ -4,7 +4,7 @@ import { useForm, useController } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Button, ErrorText, SocialButton, TextField } from '../../components/ui/Controls'
-import { continueAsNewUser, sendCode } from '../../services/auth'
+import { continueAsNewUser, sendCode, checkEmail } from '../../services/auth'
 
 const emailSchema = z.object({ contact: z.string().trim().email('Please enter a valid email address.') })
 const phoneSchema = z.object({ contact: z.string().regex(/^\+91 [6-9]\d{4} \d{5}$/) })
@@ -25,7 +25,7 @@ export function Contact({ phone = false }: { phone?: boolean }) {
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(phone ? phoneSchema : emailSchema),
     mode: 'onBlur',
-    defaultValues: { contact: phone ? localStorage.getItem('auth.phone') || '' : '' },
+    defaultValues: { contact: localStorage.getItem(phone ? 'auth.phone' : 'auth.email') || '' },
   })
   const { field } = useController({ control, name: 'contact' })
   const contact = field.value
@@ -37,8 +37,7 @@ export function Contact({ phone = false }: { phone?: boolean }) {
       await sendCode(contact)
       navigate('/login/otp')
     } else {
-      await continueAsNewUser('email', contact)
-      navigate('/register/password')
+      navigate(await checkEmail(contact) ? '/login/password' : '/register/password')
     }
   }
 
