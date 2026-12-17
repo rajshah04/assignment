@@ -5,6 +5,8 @@
 @import '@fontsource-variable/urbanist';
 @import '@fontsource-variable/manrope';
 @import './tokens.css';
+@import './landing.css';
+@import './auth.css';
 
 @tailwind base;
 @tailwind components;

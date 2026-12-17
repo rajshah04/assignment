@@ -1,0 +1,30 @@
+:root {
+  --logo-width: 110px;
+  --action-width: 466.667px;
+  --action-gap: 23.667px;
+  --hero-height: 1331px;
+  --hero-title: 760px;
+  --hero-copy: 560px;
+  --hero-image-width: 1000px;
+  --hero-image-height: 460px;
+  --headline-leading: 58px;
+  --copy-leading: 22px;
+  --cta-width: 126px;
+}
+
+.logo-placeholder { width: var(--logo-width); height: var(--space-24); }
+.landing-actions { width: var(--action-width); gap: var(--action-gap); }
+.hero { min-height: var(--hero-height); }
+.hero h1.text-type-13 { max-width: var(--hero-title); line-height: var(--headline-leading); }
+.hero-copy.text-type-14 {
+  max-width: var(--hero-copy);
+  line-height: var(--copy-leading);
+  translate: 0 var(--space-1);
+}
+.hero :is(a, button) { width: var(--cta-width); }
+.hero-image { width: min(100%, var(--hero-image-width)); height: var(--hero-image-height); }
+
+@media (max-width: 480px) {
+  .logo-placeholder { display: none; }
+  .hero h1 { font-size: var(--space-32); }
+}
