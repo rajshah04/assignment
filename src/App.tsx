@@ -6,12 +6,14 @@ import { Verification } from './features/auth/Verification'
 import { Password, Recovery } from './features/auth/Password'
 import { Profile } from './features/auth/Profile'
 import { Website } from './pages/Website'
+import { BookingsPage } from './pages/Bookings'
 
 export default function App() {
   return (
     <>
       <Landing />
       <Routes>
+        <Route path="/bookings/*" element={<BookingsPage />} />
         <Route path="/login/email" element={<AuthModal><Contact key="email" /></AuthModal>} />
         <Route path="/login/phone" element={<AuthModal><Contact key="phone" phone /></AuthModal>} />
         <Route path="/login/otp" element={<AuthModal><Verification /></AuthModal>} />

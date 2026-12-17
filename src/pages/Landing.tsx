@@ -3,7 +3,7 @@ import { readProfile } from '../services/auth'
 
 export function Landing() {
   const { pathname } = useLocation()
-  if (pathname === '/website') return null
+  if (pathname === '/website' || pathname.startsWith('/bookings')) return null
   const session = readProfile('session')
   return (
     <main className="landing font-inter text-type-7">
@@ -16,6 +16,7 @@ export function Landing() {
           {session ? <>
             {session.photo && <img className="size-space-32 rounded-full" src={session.photo} alt="" />}
             <span>{session.firstName} {session.lastName}</span>
+            <Link to="/bookings">Bookings</Link>
             <button onClick={() => { localStorage.removeItem('auth.session'); location.assign('/') }}>Log Out</button>
           </> : <>
           <Link to="/login/email" className="text-paint-000100">Sign In</Link>
