@@ -33,12 +33,14 @@ export async function saveProfile(data: ProfileData) {
   localStorage.setItem('auth.profile', JSON.stringify(data))
 }
 
-export function finishSession(profile: ProfileData) {
+type Session = ProfileData & { website?: { theme: string; font: string } }
+
+export function finishSession(profile: Session) {
   localStorage.setItem('auth.session', JSON.stringify(profile))
   for (const key of ['pending', 'profile', 'email', 'phone']) localStorage.removeItem('auth.' + key)
 }
 
-export function readProfile(key: 'profile' | 'session'): ProfileData | null {
+export function readProfile(key: 'profile' | 'session'): Session | null {
   return JSON.parse(localStorage.getItem('auth.' + key) || 'null')
 }
 
