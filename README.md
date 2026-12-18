@@ -4,6 +4,18 @@ Creators.app is a frontend assignment for creator onboarding and call bookings. 
 
 **Live demo** · https://assignment-virid-nu.vercel.app
 
+**Github Repository Link** · https://github.com/rajshah04/assignment.git
+
+## Quick start for reviewers
+
+1. Open the live demo and choose **Sign In**.
+2. Email login: `raj@example.com` / `Raj@1234` (any other email creates a new account).
+   Phone login: any 10-digit number, then any 6-digit code (`000000` shows the error state).
+3. After login you land on **Bookings**. On first visit choose **Set up bookings**,
+   edit the weekly hours, save, then return to Bookings.
+4. To see the call states (join window, reminders, live call), use the `?now=` links in
+   [Live time and test controls](#live-time-and-test-controls) after logging in.
+
 The backend is intentionally mocked because the assignment focuses on the frontend. Requests take about 700–750 ms. The browser stores the session, website choices, saved availability and bookings locally. Authentication, refunds, notifications and calls are simulated. No real payments, messages or video connections are made.
 
 ## Run locally
@@ -91,3 +103,12 @@ src/
   theme/             Design tokens and responsive styles
 tests/               Browser journeys and visual checks
 ```
+
+
+## Notes
+
+- Google and Apple sign-in buttons are visual only and continue as a new mock user.
+- Pricing, Brands (beyond the empty state) and the other sidebar sections have no
+  designs in the Figma, so they show a "Coming soon" page.
+- Dates, counts and usernames are generated from the current date and the logged-in
+  user, so they differ from the static examples in the design.
