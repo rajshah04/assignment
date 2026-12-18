@@ -60,13 +60,14 @@
 .av-barter strong { white-space: nowrap; font-size: 13px; line-height: 17px; font-weight: 600; }
 .av-barter strong::before { content: ''; display: inline-block; background: currentColor; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
 .av-link { position: fixed; bottom: 24px; right: 32px; display: flex; align-items: center; gap: 10px; border: var(--edge); border-radius: 40px; padding: 8px 8px 8px 16px; box-shadow: var(--shadow-15); background: white; }
-.av-link span { font-weight: 500; font-size: 11px; line-height: 14px; color: var(--muted); }
-.av-link b { display: block; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--night); }
+.av-link span { min-width: 0; max-width: 150px; font-weight: 500; font-size: 11px; line-height: 14px; color: var(--muted); }
+.av-link b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--night); }
+.av .av-link button.bk-btn { width: 63px; flex: none; padding: 0; }
 .av .av-link .bk-btn { border-radius: 22px; }
 .av .av-link .bk-btn.dark { min-width: 84px; }
-.av-link > svg { width: 16px; height: 16px; }
+.av-link > svg { width: 16px; height: 16px; color: var(--ink); scale: .9; }
 .av .av-link .bk-btn.dark, .av .av-copy .bk-btn.dark { height: 33px; }
-.av .av-link .bk-btn svg { width: 14px; }
+.av .av-link .bk-btn svg { width: 14px; scale: .8; }
 .av-copy, .av-dropdown { position: absolute; z-index: 2; border: var(--edge); background: white; border-radius: 12px; box-shadow: var(--shadow-16); }
 .av-copy { width: 280px; right: 0; top: 84px; padding: 16px; color: var(--night); }
 .av-row:nth-last-child(-n+4) .av-copy { top: auto; bottom: 42px; }
@@ -158,7 +159,7 @@
 @media (max-width: 960px) {
   .av-grid, .av-grid > aside { min-width: 0; }
   .av-barter strong { white-space: normal; }
-  .av .bk-modal { translate: none; }
+  .dashboard .av .bk-modal { translate: none; }
   .av .bk-tabs button { min-width: auto; }
 }
 @media (max-width: 600px) {
@@ -178,9 +179,28 @@
   .av-calendar .bk-btn { padding-inline: 10px; }
   .av .bk-modal .bk-close { top: 14px; right: 12px; }
   .av-link { max-width: calc(100% - 12px); }
-  .av-link span { overflow-wrap: anywhere; }
   .av .av-leave { padding: 18px; }
   .av .av-leave .bk-btn { padding-inline: 6px; font-size: 13px; }
+}
+
+/* Reserve the bottom corner for the booking page while overlays are open. */
+.dashboard .av .bk-modal { max-height: calc(100dvh - 180px); }
+@media (max-width: 1280px) {
+  .av .av-dropdown {
+    position: fixed;
+    inset: auto 0 92px;
+    margin-inline: auto;
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+  }
+  .av .av-grid .av-row .av-copy {
+    position: fixed;
+    inset: 12px 0 92px;
+    margin: auto;
+    height: fit-content;
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+  }
 }
 
 

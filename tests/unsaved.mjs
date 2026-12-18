@@ -1,4 +1,4 @@
-import { checkWidths } from './responsive.mjs'
+import { checkWidths, checkBookingLink } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -15,6 +15,7 @@ try {
     await dialog.waitFor()
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png' })
+    await checkBookingLink(page, id)
     await checkWidths(page, 'C' + id)
   }
   await page.goto(base + '/bookings')

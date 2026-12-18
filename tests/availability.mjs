@@ -1,4 +1,4 @@
-import { checkWidths } from './responsive.mjs'
+import { checkWidths, checkBookingLink } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -14,6 +14,7 @@ try {
   const capture = async id => {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png' })
+    await checkBookingLink(page, id)
     await checkWidths(page, 'C' + id)
   }
   await page.goto((process.env.BASE_URL || 'http://localhost:5173') + '/bookings/availability?now=2026-10-13T10:00')
@@ -77,6 +78,9 @@ try {
   await capture(40)
   await toast.waitFor()
   await capture('40b')
+  await expect(toast).toBeHidden({ timeout: 12000 })
+  await expect(page.locator('.av-link')).toBeVisible()
+  await checkBookingLink(page, 'after-toast')
   await expect(save).toBeDisabled()
   expect((await stored()).savedSchedule.weeklyHours[2].hours[0].end).toBe('14:00')
 } finally { await browser.close() }

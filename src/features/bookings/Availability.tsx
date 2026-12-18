@@ -5,6 +5,7 @@ import { Modal, Tabs } from '../../components/ui/BookingControls'
 import { recommended, zones, type Schedule } from '../../services/schedule'
 import { Icon, PageHeader } from './Dashboard'
 import { Weekly } from './Weekly'
+import { BookingLink } from './BookingLink'
 import { Calendar, Unavailable } from './Unavailable'
 import '../../theme/availability.css'
 
@@ -91,6 +92,7 @@ export function Availability({ now, calls, savedSchedule, save, busy, saved, err
         </section>}
       </aside>
     </fieldset>
+    {!saved && <BookingLink />}
     {blocker.state === 'blocked' && <Modal titleId="leave-title" hideClose busy={busy} onClose={blocker.reset}>
       <div className="av-leave">
         <h2 id="leave-title">Save changes to availability?</h2>
