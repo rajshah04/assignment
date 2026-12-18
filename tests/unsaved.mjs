@@ -59,7 +59,7 @@ try {
   expect((await stored()).zone).toBe('Europe/London')
   for (const route of ['brands','history','pricing']) {
     await page.goto(base + '/bookings/' + route)
-    await expect(page.getByText(route === 'history' ? 'Completed' : 'Coming soon').first()).toBeVisible()
+    await expect(page.getByText(route === 'history' ? 'Completed' : route === 'brands' ? 'No brand requests yet' : 'Coming soon').first()).toBeVisible()
     await checkWidths(page, route)
   }
 } finally { await browser.close() }

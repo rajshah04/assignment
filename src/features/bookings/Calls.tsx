@@ -3,7 +3,7 @@ import { CallMenu } from './CallMenu'
 import { useState } from 'react'
 import { calendar, timing, minute, midnight, day as dayMs } from '../../services/clock'
 import type { Enter } from './CallAlerts'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Controls'
 import { SidePanel, StatusBadge, Tabs } from '../../components/ui/BookingControls'
 import { metrics, price, report, type Bookings, type Call, type FanRequest } from '../../services/bookings'
@@ -97,6 +97,7 @@ type Props = {
   now: number
   enter: Enter
   cancel: (call?: Call) => void
+  brands: boolean
   bulk: boolean
   data: Bookings
   active?: FanRequest
@@ -105,11 +106,14 @@ type Props = {
   accept: (item: FanRequest) => void
 }
 
-export function Calls({ data, active, decline, busy, accept, now, enter, cancel, bulk }: Props) {
-  const after = !active && data.refunds.length > 0
-  const first = data.upcoming[0]
-  const joining = first && !!timing(first, now).phase
-  const photos = !after && !active && !joining && !bulk
+function PastCalls() {
+  return <span><Link to="/bookings/history">Past calls</Link><Icon name="right" /></span>
+}
+
+export function Calls({ brands, ...props }: Props) {
+  const { active } = props
+  const navigate = useNavigate()
+  const selected = brands ? 'Brands' : 'Fans'
   return <>
     <PageHeader description="Manage 1:1 call requests from fans and brands, and your upcoming calls.">
       <div className="bk-actions">
@@ -117,13 +121,35 @@ export function Calls({ data, active, decline, busy, accept, now, enter, cancel,
         {active && <span className="bk-btn dark"><Icon name="shake" />Schedule a brand call</span>}
       </div>
     </PageHeader>
+    <div className="bk-tools bk-types">
+      <Tabs items={['Brands', 'Fans']} value={selected} panelPrefix="bookings"
+        onChange={item => {
+          if (item !== selected) navigate(item === 'Brands' ? '/bookings/brands' : '/bookings')
+        }} />
+      {(active || props.bulk) && <PastCalls />}
+    </div>
+    <section role="tabpanel" id="bookings-brands" aria-labelledby="bookings-brands-tab" hidden={!brands} tabIndex={0}>
+      {brands && <div className="bk-brand-empty">
+        <h2>No brand requests yet</h2>
+        <p>Share your booking link with brands to receive collaboration requests here.</p>
+      </div>}
+    </section>
+    <div role="tabpanel" id="bookings-fans" aria-labelledby="bookings-fans-tab" hidden={brands}>
+      {!brands && <FanCalls {...props} />}
+    </div>
+  </>
+}
+
+function FanCalls({ data, active, decline, busy, accept, now, enter, cancel, bulk }: Omit<Props, 'brands'>) {
+  const after = !active && data.refunds.length > 0
+  const first = data.upcoming[0]
+  const joining = first && !!timing(first, now).phase
+  const photos = !after && !active && !joining && !bulk
+  return <>
     {!active && !bulk && <Metrics />}
     <div className="bk-columns">
       <section>
-        <div className="bk-tools">
-          {active && <Tabs items={['Brands', 'Fans']} value="Fans" />}
-          <span><Link to="/bookings/history">Past calls</Link><Icon name="right" /></span>
-        </div>
+        {!active && !bulk && <div className="bk-tools"><PastCalls /></div>}
         <div className="bk-request-heading">
           <h2 className="bk-heading">Needs your response <b>{data.pending.length}</b></h2>
           <p>Unanswered requests expire after 48h, or 2h before the call</p>

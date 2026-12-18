@@ -1,5 +1,4 @@
 .dashboard:is([data-view=bulk],[data-view=joining]) .bk-main { min-height: 1202px; }
-.dashboard[data-view=bulk] .bk-columns { margin-top: 32px; }
 .dashboard[data-view=bulk] .bk-request > .bk-badge { background: transparent; }
 .dashboard[data-view=joining] section .bk-request-heading { margin-top: 24px; }
 .dashboard[data-view=joining] .bk-list + h2 { margin-top: 24px; }

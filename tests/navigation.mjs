@@ -31,7 +31,10 @@ try {
     await expect(page).toHaveURL(base + path)
     await expect(item).toHaveAttribute('aria-current', 'page')
     await expect(sidebar.locator('[aria-current=page]:visible')).toHaveCount(1)
-    if (path !== '/dashboard' && path !== '/bookings') {
+    if (path === '/bookings/brands') {
+      await expect(page.getByRole('tab', { name: 'Brands', selected: true })).toBeVisible()
+      await expect(page.getByText('No brand requests yet')).toBeVisible()
+    } else if (path !== '/dashboard' && path !== '/bookings') {
       await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
       await expect(page.getByText('Coming soon')).toBeVisible()
     }

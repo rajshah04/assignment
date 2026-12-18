@@ -209,11 +209,20 @@
 .dashboard:not([data-view=fans]) .bk-when { margin-top: 19px; }
 .dashboard:not([data-view=fans]) .bk-fan { min-height: 43px; }
 .dashboard:not([data-view=fans]) .bk-tools > span { font-size: 13px; line-height: 17px; }
-.dashboard[data-view=panel] .bk-columns { margin-top: 24px; }
-.dashboard[data-view=decline] .bk-columns { margin-top: 32px; }
+.bk-types { margin-top: 24px; }
+.dashboard:is([data-view=decline],[data-view=bulk]) .bk-types { margin-top: 32px; }
+@media (min-width: 1251px) {
+  .bk-types { max-width: calc(100% - var(--aside) - var(--gap)); }
+}
+.bk-types .bk-tabs { width: 166px; height: 44px; }
+.bk-types .bk-tabs button { padding-inline: 0; flex: 1; }
+.bk-types .bk-tabs button:first-child { flex: 0 0 83px; }
+.bk-brand-empty { margin-top: 24px; padding: 32px 20px; border: var(--line); border-radius: var(--radius); text-align: center; }
+.bk-brand-empty h2 { font-size: 16px; font-weight: 600; }
+.bk-brand-empty p { margin-top: 8px; color: var(--color-secondary); }
 .bk-tabs { display: flex; padding: 4px; border: var(--line); border-radius: 12px; gap: 4px; }
 .bk-tabs button { font-weight: 500; color: var(--color-secondary); padding: 8px 18.5px; }
-.bk-tabs button[aria-pressed=true] { background: var(--night); color: white; border-radius: 9px; }
+.bk-tabs button:is([aria-pressed=true],[aria-selected=true]) { background: var(--night); color: white; border-radius: 9px; }
 
 body:has(.dashboard dialog[open]) { overflow: hidden; }
 .dashboard dialog { position: fixed; inset: 0; margin: auto; max-width: 100%; max-height: 100dvh; padding: 0; border: none; color: inherit; font: inherit; border-radius: 18px; box-shadow: var(--shadow-13); width: var(--modal-width); }

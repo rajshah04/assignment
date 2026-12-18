@@ -52,11 +52,39 @@ export function StatusBadge({ children, tone = 'neutral' }: { children: ReactNod
   return <span className="bk-badge" data-tone={tone}>{children}</span>
 }
 
-export function Tabs({ items, value, onChange, icons, label = "Booking type" }: { icons?: Record<string, ReactNode>; label?: string; items: string[]; value: string; onChange?: (item: string) => void }) {
+type TabsProps = {
+  items: string[]
+  value: string
+  onChange: (item: string) => void
+  icons?: Record<string, ReactNode>
+  label?: string
+  panelPrefix?: string
+}
+
+export function Tabs({ items, value, onChange, icons, label = 'Booking type', panelPrefix }: TabsProps) {
   return (
-    <div className="bk-tabs" role="group" aria-label={label}>
-      {items.map(item => <button key={item} type="button" aria-pressed={item === value}
-        disabled={!onChange} onClick={() => onChange?.(item)}>{icons?.[item]}{item}</button>)}
+    <div className="bk-tabs" role={panelPrefix ? 'tablist' : 'group'} aria-label={label}>
+      {items.map((item, index) => {
+        const selected = item === value
+        const id = panelPrefix + '-' + item.toLowerCase()
+        return <button key={item} type="button"
+          role={panelPrefix ? 'tab' : undefined}
+          id={panelPrefix ? id + '-tab' : undefined}
+          aria-controls={panelPrefix ? id : undefined}
+          aria-selected={panelPrefix ? selected : undefined}
+          aria-pressed={panelPrefix ? undefined : selected}
+          tabIndex={!panelPrefix || selected ? 0 : -1}
+          onKeyDown={event => {
+            if (!panelPrefix) return
+            const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: items.length - 1 }[event.key]
+            if (next === undefined) return
+            event.preventDefault()
+            const target = (next + items.length) % items.length
+            event.currentTarget.parentElement?.querySelectorAll('button')[target].focus()
+            onChange(items[target])
+          }}
+          onClick={() => onChange(item)}>{icons?.[item]}{item}</button>
+      })}
     </div>
   )
 }

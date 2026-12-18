@@ -26,6 +26,7 @@ export function BookingsPage() {
   const availability = !!useMatch('/bookings/availability')
   const pricing = !!useMatch('/bookings/pricing')
   const path = location.pathname.replace(/\/$/, '')
+  const brands = path === '/bookings/brands'
   const placeholder = path === '/dashboard/account' ? 'Account'
     : navigation.find(([icon,, route]) => icon !== 'home' && icon !== 'calendar' && route === path)?.[1]
   const decline = match?.params['*'] === 'decline'
@@ -116,7 +117,7 @@ export function BookingsPage() {
     })
   }
 
-  const variant = home || lobby ? 'overview' : availability ? 'availability' : !data?.setupComplete ? 'intro'
+  const variant = home || lobby ? 'overview' : availability ? 'availability' : brands ? 'brands' : !data?.setupComplete ? 'intro'
     : active ? decline ? 'decline' : 'panel' : bulk ? 'bulk' : joining ? 'joining' : data.refunds.length ? 'refunded' : 'fans'
   const refund = notice?.refund
 
@@ -128,10 +129,10 @@ export function BookingsPage() {
         : lobby ? <Lobby call={upcoming.find(call => call.id === lobby.params.id)} now={now} enter={enter} />
         : pricing ? <Pricing />
         : path === '/bookings/history' ? <History calls={[...data.upcoming.filter(c => timing(c, now).ended), ...data.past]} />
-        : placeholder ? <><PageHeader title={placeholder} /><ComingSoon /></>
+        : placeholder && !brands ? <><PageHeader title={placeholder} /><ComingSoon /></>
         : availability ? <Availability now={now} calls={upcoming} error={saveError} savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
-        : !data.setupComplete ? <FirstVisit sample={pending[0]} />
-        : <Calls data={{ ...data, pending, upcoming }} now={now} enter={enter} bulk={bulk} cancel={call => setConfirming(call ?? 'all')} active={active} decline={decline} busy={busy} accept={respond} />}
+        : !data.setupComplete && !brands ? <FirstVisit sample={pending[0]} />
+        : <Calls brands={brands} data={{ ...data, pending, upcoming }} now={now} enter={enter} bulk={bulk} cancel={call => setConfirming(call ?? 'all')} active={active} decline={decline} busy={busy} accept={respond} />}
       {active && <RequestOverlay now={now} key={location.pathname} request={active} decline={decline} busy={busy}
         close={() => navigate(location.state?.returnTo || '/bookings', { replace: true })}
         openDecline={() => navigate(location.pathname + '/decline', { replace: true, state: { returnTo: location.pathname } })}
