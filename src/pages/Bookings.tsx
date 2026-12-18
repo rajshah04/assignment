@@ -6,13 +6,21 @@ import { Calls } from '../features/bookings/Calls'
 import { Availability } from '../features/bookings/Availability'
 import { RequestOverlay } from '../features/bookings/RequestOverlay'
 import { bookingService, creator, firstName, price, type Bookings, type Decline, type FanRequest, type Refund } from '../services/bookings'
+import { useClock, timing, currentTime } from '../services/clock'
+import { NotificationHost, CancelCalls, Overview, Lobby } from '../features/bookings/CallAlerts'
 import '../theme/bookings.css'
+import '../theme/calls.css'
 
 type Notice = { text: string; refund?: Refund }
 
 export function BookingsPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const now = useClock(new URLSearchParams(location.search).get('now'))
+  const home = location.pathname === '/dashboard'
+  const lobby = useMatch('/bookings/lobby/:id')
+  const bulk = !!useMatch('/bookings/upcoming')
+  const [confirming, setConfirming] = useState(false)
   const match = useMatch('/bookings/requests/:id/*')
   const availability = !!useMatch('/bookings/availability')
   const decline = match?.params['*'] === 'decline'
@@ -67,16 +75,35 @@ export function BookingsPage() {
     void run(() => service.save(days), () => navigate('/bookings', { replace: true }))
   }
 
-  const variant = availability ? 'availability' : !data?.setupComplete ? 'intro'
-    : active ? decline ? 'decline' : 'panel' : data.refunds.length ? 'refunded' : 'fans'
+  const upcoming = data?.setupComplete ? data.upcoming.filter(call => !timing(call, now).ended) : []
+  const future = upcoming.filter(call => Date.parse(call.slot) > now)
+  const joining = upcoming[0] && timing(upcoming[0], now).phase
+  function enter(call: typeof upcoming[number]) {
+    const open = () => navigate('/bookings/lobby/' + call.id)
+    if (timing(call, now).live && !call.joined) void run(() => service.join(call.id, currentTime), open)
+    else open()
+  }
+  function cancel() {
+    void run(() => service.cancelUpcoming(future.map(call => call.id), currentTime), () => {
+      setConfirming(false)
+      navigate('/bookings', { replace: true })
+      setNotice({ text: 'Upcoming calls cancelled' })
+    })
+  }
+
+  const variant = home || lobby ? 'overview' : availability ? 'availability' : !data?.setupComplete ? 'intro'
+    : active ? decline ? 'decline' : 'panel' : bulk ? 'bulk' : joining ? 'joining' : data.refunds.length ? 'refunded' : 'fans'
   const refund = notice?.refund
 
   return (
-    <Dashboard variant={variant}>
+    <Dashboard variant={variant} notifications={<NotificationHost calls={upcoming} now={now} enter={enter} lobbyId={lobby?.params.id} />}>
+      {confirming && !!future.length && <CancelCalls count={future.length} busy={busy} close={() => setConfirming(false)} confirm={cancel} />}
       {!data ? <p role="status">Loading bookings…</p>
+        : home ? <Overview />
+        : lobby ? <Lobby call={upcoming.find(call => call.id === lobby.params.id)} now={now} enter={enter} />
         : availability ? <Availability enabled={data.enabled} save={save} busy={busy} />
         : !data.setupComplete ? <FirstVisit />
-        : <Calls data={data} active={active} decline={decline} busy={busy} accept={respond} />}
+        : <Calls data={{ ...data, upcoming }} now={now} enter={enter} bulk={bulk} cancel={() => setConfirming(true)} active={active} decline={decline} busy={busy} accept={respond} />}
       {active && <RequestOverlay key={location.pathname} request={active} decline={decline} busy={busy}
         close={() => navigate(location.state?.returnTo || '/bookings', { replace: true })}
         openDecline={() => navigate(location.pathname + '/decline', { replace: true, state: { returnTo: location.pathname } })}

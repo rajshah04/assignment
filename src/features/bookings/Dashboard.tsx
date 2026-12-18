@@ -34,7 +34,7 @@ const groups = [
   ['More', [['wallet', 'Wallet & Earnings'], ['book', 'Learn & Earn']]],
 ] as const
 
-export function Dashboard({ children, variant }: { children: ReactNode; variant: string }) {
+export function Dashboard({ children, variant, notifications }: { notifications?: ReactNode; children: ReactNode; variant: string }) {
   const user = creator()
   return (
     <div className="dashboard font-geist" data-view={variant}>
@@ -51,7 +51,7 @@ export function Dashboard({ children, variant }: { children: ReactNode; variant:
               const content = <><Icon name={icon} />{label}{icon === 'shake' && <em>3</em>}</>
               return icon === 'home' || icon === 'calendar'
                 ? <Link key={label} aria-current={icon === 'calendar' ? 'page' : undefined}
-                    to={icon === 'home' ? '/' : '/bookings'}>{content}</Link>
+                    to={icon === 'home' ? '/dashboard' : '/bookings'}>{content}</Link>
                 : <div key={label}>{content}</div>
             })}
           </section>)}</nav>
@@ -61,6 +61,7 @@ export function Dashboard({ children, variant }: { children: ReactNode; variant:
         </div>
       </aside>
       <main className="bk-main">{children}</main>
+      {notifications}
     </div>
   )
 }

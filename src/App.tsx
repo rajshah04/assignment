@@ -13,6 +13,7 @@ export default function App() {
     <>
       <Landing />
       <Routes>
+        <Route path="/dashboard" element={<BookingsPage />} />
         <Route path="/bookings/*" element={<BookingsPage />} />
         <Route path="/login/email" element={<AuthModal><Contact key="email" /></AuthModal>} />
         <Route path="/login/phone" element={<AuthModal><Contact key="phone" phone /></AuthModal>} />

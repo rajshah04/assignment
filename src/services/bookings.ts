@@ -1,3 +1,4 @@
+import { timing } from './clock'
 import { readProfile } from './auth'
 
 export const toastDuration = 10000
@@ -9,8 +10,8 @@ export const bookingLink = 'creator.link/aisha'
 // Fixed reporting snapshot from the dashboard reference, separate from the live list.
 export const report = {
   total: '1,000', weeklyChange: '+12', pending: '03', breakdown: '2 from fans · 2 from brands',
-  upcoming: '05', earned: 24300, monthlyChange: '+18%', startsIn: '2h 15m',
-  opens: '3:50 PM', brands: ['Zomato', 'Lenskart'],
+  upcoming: '05', earned: 24300, monthlyChange: '+18%',
+  brands: ['Zomato', 'Lenskart'],
 }
 export const sample = { fan: 'Priya Sharma', description: 'Video · 30 min · Thu 4:00 PM', amount: 1500, brand: 'Nike' }
 
@@ -25,6 +26,7 @@ export const weeklyHours = [
 ]
 
 export type Call = {
+  joined?: boolean
   id: string
   name: string
   slot: string
@@ -128,6 +130,15 @@ export function bookingService(username: string) {
         data.upcoming.sort((a, b) => a.slot.localeCompare(b.slot))
       }
       data.pending = data.pending.filter(item => item.id !== id)
+    }),
+    cancelUpcoming: (ids: string[], now: () => number) => update(data => {
+      const at = now()
+      data.upcoming = data.upcoming.filter(call => !ids.includes(call.id) || Date.parse(call.slot) <= at)
+    }),
+    join: (id: string, now: () => number) => update(data => {
+      const call = data.upcoming.find(item => item.id === id)
+      if (!call || !timing(call, now()).live) throw new Error('This call is no longer live.')
+      call.joined = true
     }),
     undo: (refund: Refund) => update(data => {
       const { request } = refund
