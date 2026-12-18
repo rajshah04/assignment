@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -12,6 +13,7 @@ try {
   const capture = async id => {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png', fullPage: id === 32 })
+    await checkWidths(page, 'C' + id)
   }
   await page.goto((process.env.BASE_URL || 'http://localhost:5173') + '/bookings')
   const setup = page.locator('.bk-main a[href="/bookings/availability"]')
@@ -63,7 +65,6 @@ try {
   await button('Undo').click()
   await expect(page.getByRole('status')).toContainText('slot is no longer free')
   await expect(rows).toHaveCount(1)
-  console.log('Bookings setup, decline, refund, Undo, persistence and slot conflict passed')
 } finally {
   await browser.close()
 }

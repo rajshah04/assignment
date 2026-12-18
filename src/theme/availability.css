@@ -12,7 +12,6 @@
 .av .bk-back { font-size: 13px; line-height: 17px; color: var(--muted); font-weight: 500; display: block; width: fit-content; margin: -4px 0 24px; }
 .av .bk-header p { margin-top: 6px; }
 .av .bk-tabs { width: fit-content; margin-top: 24px; height: 46px; }
-.av .bk-tabs button { min-width: 134px; }
 .av-zone, .av-rules span { position: relative; display: flex; align-items: center; gap: 8px; border-radius: var(--round); font-weight: 500; font-size: 13px; line-height: 17px; }
 .av-zone { border: var(--edge); padding: 10px 14px; color: var(--ink); min-width: 180px; justify-content: center; }
 .av-zone svg:last-of-type, .av-rules svg { width: 12px; height: 12px; }
@@ -152,5 +151,36 @@
 .av-leave [role=alert] { color: var(--red); }
 .av-leave .bk-btn { flex: 1; }
 .av-leave > button { color: var(--ink); font-weight: 600; font-size: 13px; line-height: 17px; }
+.av[data-compact-tabs=true] { position: relative; }
+.av[data-compact-tabs=true] .bk-tabs { position: absolute; right: 0; top: 0; margin: 0; height: auto; padding: 0; border: none; }
+.av[data-compact-tabs=true] .bk-tabs button:first-child { display: none; }
+.av[data-compact-tabs=true] .bk-tabs button { min-width: auto; padding: 0; font-size: 13px; line-height: 17px; }
+@media (max-width: 960px) {
+  .av-grid, .av-grid > aside { min-width: 0; }
+  .av-barter strong { white-space: normal; }
+  .av .bk-modal { translate: none; }
+  .av .bk-tabs button { min-width: auto; }
+}
+@media (max-width: 600px) {
+  .av-grid .av-week { padding: 16px; }
+  .av .bk-actions { gap: 8px; width: 100%; }
+  .av .av-zone { min-width: 0; padding: 10px 6px; flex: 1; }
+  .av-grid .av-copy { top: 40px; right: 0; max-width: 100%; }
+  .av-row:nth-last-child(-n+4) .av-copy { bottom: 100%; top: auto; }
+  .av-dropdown { top: 38px; }
+  .av .bk-modal .bk-overlay-content { padding: 16px; }
+  .av .bk-modal:has(.av-leave) .bk-overlay-content { padding: 0; }
+  .av-calendar { gap: 12px; }
+  .av-calendar header { padding-right: 20px; }
+  .av-calendar section { padding: 10px; }
+  .av-calendar section div { row-gap: 2px; }
+  .av-calendar aside { padding: 10px; }
+  .av-calendar .bk-btn { padding-inline: 10px; }
+  .av .bk-modal .bk-close { top: 14px; right: 12px; }
+  .av-link { max-width: calc(100% - 12px); }
+  .av-link span { overflow-wrap: anywhere; }
+  .av .av-leave { padding: 18px; }
+  .av .av-leave .bk-btn { padding-inline: 6px; font-size: 13px; }
+}
 
 

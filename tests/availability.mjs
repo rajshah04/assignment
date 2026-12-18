@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -13,6 +14,7 @@ try {
   const capture = async id => {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png' })
+    await checkWidths(page, 'C' + id)
   }
   await page.goto((process.env.BASE_URL || 'http://localhost:5173') + '/bookings/availability')
   await expect(save).toBeDisabled()
@@ -76,6 +78,5 @@ try {
   await capture('40b')
   await expect(save).toBeDisabled()
   expect((await stored()).savedSchedule.weeklyHours[2].hours[0].end).toBe('14:00')
-  console.log('Availability editing, copy, calendar, save and persistence passed')
 } finally { await browser.close() }
 

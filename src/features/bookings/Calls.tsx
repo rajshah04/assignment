@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { timing } from '../../services/clock'
 import type { Enter } from './CallAlerts'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Controls'
-import { StatusBadge, Tabs } from '../../components/ui/BookingControls'
+import { Modal, StatusBadge, Tabs } from '../../components/ui/BookingControls'
 import { bookingLink, metrics, price, report, type Bookings, type Call, type FanRequest } from '../../services/bookings'
 import { Icon, PageHeader } from './Dashboard'
 
@@ -25,7 +26,14 @@ function Avatar({ call, photos }: { call: Call; photos: boolean }) {
 }
 
 function Upcoming({ calls, photos, now, enter, cancel }: { now: number; enter: Enter; cancel: () => void; calls: Call[]; photos: boolean }) {
+  const [selected, setSelected] = useState<Call>()
   return <>
+    {selected && <Modal titleId="call-title" onClose={() => setSelected(undefined)}>
+      <header><h2 id="call-title">{selected.name}</h2>
+        <p>{selected.day}, Oct {selected.date} · {selected.time} IST</p></header>
+      <p className="bk-warning">{selected.mode} · {selected.minutes} min · {price(selected.amount)}</p>
+      <footer><button className="bk-btn" onClick={() => setSelected(undefined)}>Done</button></footer>
+    </Modal>}
     <h2 className="bk-heading">Upcoming <b>{calls.length}</b></h2>
     {!calls.length && <p>No upcoming calls</p>}
     {!!calls.length && <div className="bk-upcoming">{calls.map(call => {
@@ -41,7 +49,7 @@ function Upcoming({ calls, photos, now, enter, cancel }: { now: number; enter: E
           <span>{live ? 'Live' : <><Icon name="clock" />Starts in {countdown}</>}</span>
           <button className={'bk-btn ' + (live ? 'red' : 'dark')} onClick={() => enter(call)}>
             <Icon name="video" />{live ? 'Join now' : 'Join'}</button>
-        </div> : call.day === 'Today' ? <span><Icon name="clock" />Starts in {countdown}</span> : <span className="bk-btn">Details</span>}
+        </div> : call.day === 'Today' ? <span><Icon name="clock" />Starts in {countdown}</span> : <button className="bk-btn" onClick={() => setSelected(call)}>Details</button>}
         <Link aria-label="Manage upcoming calls" to="/bookings/upcoming" className="bk-more">···</Link>
       </article>)
     })}</div>}
@@ -69,7 +77,7 @@ function CallSummary({ after, dialog, next, now, enter }: { now: number; enter: 
       <small>{live ? name + ' is waiting for you.' : ready ? 'Check your camera and mic in the lobby before ' + name + ' joins.' : 'You can join 10 minutes before the call.'}</small>
     </section>
     <section className="bk-agent"><Icon name="spark" /><p>Your AI agent spoke with {report.brands.length} brands — {report.brands.join(' and ')}</p>
-      <strong>View all <Icon name="right" /></strong>
+      <Link to="/bookings/brands"><strong>View all <Icon name="right" /></strong></Link>
     </section>
     {dialog && <section className="bk-share"><h3>Your booking link</h3>
       <p>One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same link and tell us who they are when booking.</p>

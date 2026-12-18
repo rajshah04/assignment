@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { creator, sidebarAccount, sample, price } from '../../services/bookings'
 
 const paths = {
@@ -39,10 +39,19 @@ const groups = [
 
 export function Dashboard({ children, variant, notifications }: { notifications?: ReactNode; children: ReactNode; variant: string }) {
   const user = creator()
+  const { pathname } = useLocation()
   return (
     <div className="dashboard font-geist" data-view={variant}>
       <aside className="bk-sidebar">
-        <div className="bk-brand"><i />Creators.app</div>
+        <Link to="/" className="bk-brand"><i />Creators.app</Link>
+        <details key={pathname} className="bk-mobile-nav">
+          <summary>Menu</summary>
+          <nav><Link to="/dashboard">Home</Link><Link to="/bookings">Bookings</Link>
+            <Link to="/bookings/availability">Availability</Link><Link to="/bookings/pricing">Pricing</Link>
+            <Link to="/bookings/history">Past calls</Link><Link to="/bookings/brands">Brands</Link>
+            <Link to="/website">Your website</Link><Link to="/">Landing page</Link>
+          </nav>
+        </details>
         <div className="bk-nav-title">Your website</div>
         <Link className="bk-site-link" to="/website">
           <b>{user.firstName[0]}{user.lastName[0]}</b><span>creators.app/{user.username}</span><Icon name="right" />
@@ -52,9 +61,9 @@ export function Dashboard({ children, variant, notifications }: { notifications?
             <h2 className="bk-nav-title">{name}</h2>
             {links.map(([icon, label]) => {
               const content = <><Icon name={icon} />{label}{icon === 'shake' && <em>3</em>}</>
-              return icon === 'home' || icon === 'calendar'
+              return icon === 'home' || icon === 'calendar' || icon === 'shake'
                 ? <Link key={label} aria-current={icon === 'calendar' ? 'page' : undefined}
-                    to={icon === 'home' ? '/dashboard' : '/bookings'}>{content}</Link>
+                    to={icon === 'home' ? '/dashboard' : icon === 'shake' ? '/bookings/brands' : '/bookings'}>{content}</Link>
                 : <div key={label} data-item={icon}>{content}</div>
             })}
           </section>)}</nav>

@@ -28,3 +28,12 @@
   .logo-placeholder { display: none; }
   .hero h1 { font-size: var(--space-32); }
 }
+.landing-actions:has(button) { width: auto; flex-wrap: wrap; }
+#about::backdrop { background: var(--paint-18171d73); }
+@media (max-width: 580px) {
+  .landing-actions:has(button) { justify-content: space-between; gap: 10px; width: 100%; }
+  .landing-actions span { max-width: 100px; overflow-wrap: anywhere; }
+  .hero { padding-block: 48px; min-height: auto; }
+  .hero h1.text-type-13 { font-size: 32px; line-height: 38px; }
+  .hero-image { height: 240px; }
+}

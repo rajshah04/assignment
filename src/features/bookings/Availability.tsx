@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useBlocker, useNavigate } from 'react-router-dom'
 import { Modal, Tabs } from '../../components/ui/BookingControls'
-import { bookingLink } from '../../services/bookings'
 import { recommended, zones, type Schedule } from '../../services/schedule'
 import { Icon, PageHeader } from './Dashboard'
 import { Weekly } from './Weekly'
@@ -13,19 +12,6 @@ const controls = [
   ['noticeHours', 'Notice before a booking', ' hours', [0, 2, 6, 12, 24, 48]],
   ['advanceDays', 'Book up to', ' days ahead', [7, 14, 30, 60, 90]],
 ] as const
-
-function BookingLink() {
-  const [copy, setCopy] = useState('Copy')
-  const url = 'https://' + bookingLink
-  return <div className="av-link"><Icon name="globe" /><span>Your booking page<b>{bookingLink}</b></span>
-    <button className="bk-btn" onClick={async () => {
-      try { await navigator.clipboard.writeText(url); setCopy('Copied') }
-      catch { setCopy('Copy failed') }
-      setTimeout(() => setCopy('Copy'), 1800)
-    }}>{copy}</button>
-    <a className="bk-btn dark" href={url} target="_blank" rel="noreferrer"><Icon name="arrow" />Open</a>
-  </div>
-}
 
 function EditorTabs({ pricing = false }: { pricing?: boolean }) {
   const navigate = useNavigate()
@@ -64,9 +50,10 @@ export function Availability({ savedSchedule, save, busy, saved, error }: {
   }, [dirty, busy, blocker])
   const change = (patch: Partial<Schedule>) => setDraft({ ...draftSchedule, ...patch })
   const action = editing !== undefined || calendar
-  return <div className="av" data-editing={action} data-compact={!!editing || busy || saved}>
+  const expanded = !!pendingDestination || calendar
+  return <div className="av" data-compact-tabs={!expanded} data-editing={action} data-compact={!!editing || busy || saved}>
     <Link className="bk-back" to="/bookings" onClick={e => { if (busy) e.preventDefault() }}>← Bookings</Link>
-    <PageHeader title="Availability & pricing" description="Set when people can book you, and what your calls cost.">
+    <PageHeader title={expanded ? 'Availability & pricing' : 'Availability'} description="Set when people can book you, and what your calls cost.">
       <div className="bk-actions">
         <label className="av-zone"><Icon name="globe" />{zone}<Icon name="down" />
           <select aria-label="Time zone" value={zone} disabled={busy} onChange={e => change({ zone: e.target.value })}>
@@ -102,7 +89,6 @@ export function Availability({ savedSchedule, save, busy, saved, error }: {
         </section>}
       </aside>
     </fieldset>
-    {!saved && <BookingLink />}
     {blocker.state === 'blocked' && <Modal titleId="leave-title" hideClose busy={busy} onClose={blocker.reset}>
       <div className="av-leave">
         <h2 id="leave-title">Save changes to availability?</h2>

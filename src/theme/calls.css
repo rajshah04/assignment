@@ -36,4 +36,9 @@
 .dashboard .bk-alert button.bk-btn:first-child { height: 35px; }
 .bk-alert .bk-close { top: 14px; right: 10px; }
 .bk-alert .bk-close::before, .bk-alert .bk-close::after { width: 13px; background: var(--dim); }
+@media (max-width: 600px) {
+  .bk-alert { top: 10px; right: 2.5vw; }
+  .bk-overview > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bk-overview section:nth-child(n+5) { height: 190px; }
+}
 

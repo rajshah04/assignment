@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -13,9 +14,9 @@ try {
   async function capture(id, top, height) {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/1-' + id + '.png', fullPage: id === 1604, caret: 'hide' })
+    await checkWidths(page, 'login' + id)
     if (top) {
       const box = await page.locator('.auth-card').boundingBox()
-      console.log(id, box)
       expect(box).toEqual({ x: 440, y: top, width: 560, height })
     }
   }

@@ -34,7 +34,12 @@ export function Landing() {
         </p>
         <div className="flex gap-space-12 bg-surface">
           <Link to={session ? '/website' : '/login/email'} className="rounded-radius-4 bg-paint-4d4d4d px-space-24 py-space-12 text-surface">{session ? 'Your Website' : 'Get Started'}</Link>
-          <button className="rounded-radius-4 border border-paint-b3b3b3 px-space-24 py-space-12 text-paint-4d4d4d">Learn More</button>
+          <button className="rounded-radius-4 border border-paint-b3b3b3 px-space-24 py-space-12 text-paint-4d4d4d" popoverTarget="about">Learn More</button>
+          <aside id="about" popover="auto" className="m-auto max-w-sm rounded-radius-12 bg-surface p-6">
+            <h2 className="font-semibold">Creators.app</h2>
+            <p className="my-4">Create your website, share your booking link and manage one-on-one calls.</p>
+            <button popoverTarget="about" popoverTargetAction="hide">Close</button>
+          </aside>
         </div>
         <div className="hero-image grid place-items-center bg-paint-d9d9d9 text-paint-8c8c8c">IMAGE PLACEHOLDER</div>
       </section>

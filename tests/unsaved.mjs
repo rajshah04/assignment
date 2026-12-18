@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -14,6 +15,7 @@ try {
     await dialog.waitFor()
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png' })
+    await checkWidths(page, 'C' + id)
   }
   await page.goto(base + '/bookings')
   await page.getByText('Set up bookings', { exact: true }).click()
@@ -57,7 +59,7 @@ try {
   for (const route of ['brands','history','pricing']) {
     await page.goto(base + '/bookings/' + route)
     await expect(page.getByText('Coming soon')).toBeVisible()
+    await checkWidths(page, route)
   }
-  console.log('Unsaved changes, Back, pricing and reserved routes passed')
 } finally { await browser.close() }
 

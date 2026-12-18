@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
@@ -13,6 +14,7 @@ try {
   const capture = async id => {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'test-results/C' + id + '.png', fullPage: true })
+    await checkWidths(page, 'C' + id)
   }
   await go('/bookings/availability')
   await page.getByRole('checkbox', { name: 'Saturday' }).uncheck()
@@ -40,6 +42,7 @@ try {
   await go('/bookings/availability?now=15:55:02')
   await button('Open lobby').click()
   await expect(page).toHaveURL(/lobby\/kabir$/)
+  await checkWidths(page, 'lobby')
   await expect(alert).toHaveCount(0)
   await go('/dashboard?now=16:00')
   await expect(alert).toContainText('Kabir is waiting')
@@ -71,6 +74,5 @@ try {
   await expect(alert).toHaveCount(0)
   await expect(page.locator('.bk-request')).toHaveCount(2)
   await expect(page.locator('.bk-next')).toHaveCount(0)
-  console.log('Call windows, notifications, lobby and cancellation passed')
 } finally { await browser.close() }
 

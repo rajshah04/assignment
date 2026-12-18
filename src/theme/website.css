@@ -283,4 +283,9 @@
   .website footer { flex-direction: column; }
   .website footer button:is(:first-child,:last-child) { width: 100%; }
 }
+@media (max-width: 960px) {
+  .highlights div { flex-wrap: wrap; }
+  .highlights span { flex: 1 0 27%; }
+  .highlights span::before { margin-inline: auto; }
+}
 

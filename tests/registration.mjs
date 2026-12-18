@@ -1,3 +1,4 @@
+import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
@@ -16,14 +17,8 @@ try {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
       await document.fonts.ready
     })
-    const modal = page.locator('dialog[open]').last()
-    if (await modal.count()) {
-      const target = await modal.evaluate(node => node.matches('.crop-dialog') ? node.getBoundingClientRect().toJSON() :
-        node.querySelector('.auth-card').getBoundingClientRect().toJSON())
-      console.log(target.x, target.y, target.width, target.height)
-    }
     await page.screenshot({ path: 'test-results/1-' + id + '.png', fullPage: id === 1909, caret: 'hide' })
-    console.log('Captured', id)
+    await checkWidths(page, 'login' + id)
   }
   async function email(value) {
     await page.locator('#contact').fill(value)
