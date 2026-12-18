@@ -97,7 +97,7 @@
 .av-dropdown button:disabled, .av-dropdown button small { color: var(--paint-bebdc4); }
 .av-dropdown > small { display: block; border-top: var(--edge); line-height: 14px; font-size: 11px; padding: 2px 0 4px; }
 
-.dashboard:has(.av[data-compact=true]) .bk-sidebar :is([data-item=bolt],[data-item=book]) { display: none; }
+
 .dashboard:has(.av[data-editing=true]) .bk-sidebar { background: white; }
 .dashboard:has(.av[data-editing=true]) .bk-sidebar :is(.bk-site-link,.bk-account) { background: var(--paint-fafaf8); border-color: var(--paint-e6e3de); }
 .dashboard:has(.av[data-editing=true]) .bk-sidebar nav a[aria-current] { background: var(--paint-f0eeeb); border-color: transparent; }

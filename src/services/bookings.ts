@@ -1,5 +1,5 @@
 import { seedSchedule, type Schedule } from './schedule'
-import { timing } from './clock'
+import { timing, firstSlot, slotAt } from './clock'
 import { readProfile } from './auth'
 
 export const toastDuration = 10000
@@ -22,8 +22,6 @@ export type Call = {
   id: string
   name: string
   slot: string
-  day: string
-  date: number
   time: string
   mode: 'Video' | 'Voice'
   minutes: number
@@ -44,6 +42,7 @@ export type FanRequest = Call & {
 export type Decline = { reason: string; message: string; shareLink: boolean }
 export type Refund = { request: FanRequest; details: Decline; refundedAt: number }
 export type Bookings = {
+  anchor: number
   setupComplete: boolean
   savedSchedule: Schedule
   pending: FanRequest[]
@@ -51,28 +50,29 @@ export type Bookings = {
   refunds: Refund[]
 }
 
-function seed(): Bookings {
+function seed(anchor: number): Bookings {
   return {
+    anchor,
     setupComplete: false,
     savedSchedule: seedSchedule(),
     pending: [
       { id: 'priya', name: 'Priya Sharma', handle: '@priya.wellness', history: 'First-time booking',
-        since: 'Aug 2026', mode: 'Video', minutes: 30, amount: 1500, day: 'Thu', date: 8,
-        time: '4:00 – 4:30 PM', slot: '2026-10-08T16:00+05:30', deadline: 22, competing: 1,
+        since: 'Aug 2026', mode: 'Video', minutes: 30, amount: 1500,
+        time: '4:00 – 4:30 PM', slot: slotAt(anchor, 3, 16), deadline: 22, competing: 1,
         message: 'Excited to chat about my wellness routine — first time booking!',
         extra: 'I’d love tips on building a morning habit.', payment: 'held' },
       { id: 'rohan', name: 'Rohan Mehta', handle: '@rohan.lifts', history: 'Booked 2 calls before',
-        since: 'Jul 2026', mode: 'Voice', minutes: 15, amount: 800, day: 'Fri', date: 9,
-        time: '11:00 – 11:15 AM', slot: '2026-10-09T11:00+05:30', deadline: 40, competing: 0,
+        since: 'Jul 2026', mode: 'Voice', minutes: 15, amount: 800,
+        time: '11:00 – 11:15 AM', slot: slotAt(anchor, 4, 11), deadline: 40, competing: 0,
         message: 'Quick fitness Q&A, following up on your last reel.', extra: '', payment: 'held' },
     ],
     upcoming: [
-      { id: 'kabir', name: 'Kabir Singh', day: 'Today', date: 5, time: '4:00 – 4:30 PM',
-        mode: 'Video', minutes: 30, amount: 1500, slot: '2026-10-05T16:00+05:30' },
-      { id: 'ananya', name: 'Ananya Rao', day: 'Wed', date: 7, time: '6:00 – 6:15 PM',
-        mode: 'Voice', minutes: 15, amount: 800, slot: '2026-10-07T18:00+05:30' },
-      { id: 'meera', name: 'Meera Iyer', day: 'Sat', date: 10, time: '12:00 – 12:30 PM',
-        mode: 'Video', minutes: 30, amount: 1500, slot: '2026-10-10T12:00+05:30' },
+      { id: 'kabir', name: 'Kabir Singh', time: '4:00 – 4:30 PM',
+        mode: 'Video', minutes: 30, amount: 1500, slot: slotAt(anchor, 0, 16) },
+      { id: 'ananya', name: 'Ananya Rao', time: '6:00 – 6:15 PM',
+        mode: 'Voice', minutes: 15, amount: 800, slot: slotAt(anchor, 2, 18) },
+      { id: 'meera', name: 'Meera Iyer', time: '12:00 – 12:30 PM',
+        mode: 'Video', minutes: 30, amount: 1500, slot: slotAt(anchor, 5, 12) },
     ],
     refunds: [],
   }
@@ -90,11 +90,24 @@ const wait = () => new Promise<void>(resolve => setTimeout(resolve, 700))
 
 export function bookingService(username: string) {
   const key = 'bookings.' + username
+  const initial = seed(firstSlot(Date.now()))
   function read(): Bookings {
     const raw = localStorage.getItem(key)
-    if (!raw) return seed()
+    if (!raw) return structuredClone(initial)
     const data: Bookings & { enabled?: boolean[] } = JSON.parse(raw)
     data.savedSchedule ??= seedSchedule(data.enabled)
+    if (!data.anchor) {
+      data.anchor = initial.anchor
+      const slots = [...initial.upcoming, ...initial.pending]
+      for (const call of [...data.upcoming, ...data.pending, ...data.refunds.map(item => item.request)]) {
+        const replacement = slots.find(item => item.id === call.id)
+        if (replacement) {
+          call.slot = replacement.slot
+          delete call.joined
+        }
+      }
+      localStorage.setItem(key, JSON.stringify(data))
+    }
     delete data.enabled
     return data
   }
@@ -129,7 +142,9 @@ export function bookingService(username: string) {
     }),
     cancelUpcoming: (ids: string[], now: () => number) => update(data => {
       const at = now()
-      data.upcoming = data.upcoming.filter(call => !ids.includes(call.id) || Date.parse(call.slot) <= at)
+      const remaining = data.upcoming.filter(call => !ids.includes(call.id) || Date.parse(call.slot) <= at)
+      if (remaining.length === data.upcoming.length) throw new Error('This call is no longer upcoming.')
+      data.upcoming = remaining
     }),
     join: (id: string, now: () => number) => update(data => {
       const call = data.upcoming.find(item => item.id === id)

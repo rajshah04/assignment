@@ -3,7 +3,7 @@ import { readProfile } from '../services/auth'
 
 export function Landing() {
   const { pathname } = useLocation()
-  if (pathname === '/dashboard' || pathname === '/website' || pathname.startsWith('/bookings')) return null
+  if (pathname.startsWith('/dashboard') || pathname === '/website' || pathname.startsWith('/bookings')) return null
   const session = readProfile('session')
   return (
     <main className="landing font-inter text-type-7">

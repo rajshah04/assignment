@@ -1,9 +1,10 @@
+import { CallMenu } from './CallMenu'
 import { useState } from 'react'
-import { timing } from '../../services/clock'
+import { calendar, timing } from '../../services/clock'
 import type { Enter } from './CallAlerts'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Controls'
-import { Modal, StatusBadge, Tabs } from '../../components/ui/BookingControls'
+import { SidePanel, StatusBadge, Tabs } from '../../components/ui/BookingControls'
 import { bookingLink, metrics, price, report, type Bookings, type Call, type FanRequest } from '../../services/bookings'
 import { Icon, PageHeader } from './Dashboard'
 
@@ -25,22 +26,23 @@ function Avatar({ call, photos }: { call: Call; photos: boolean }) {
     : <span className="bk-avatar">{call.name[0]}</span>
 }
 
-function Upcoming({ calls, photos, now, enter, cancel }: { now: number; enter: Enter; cancel: () => void; calls: Call[]; photos: boolean }) {
+function Upcoming({ calls, photos, now, enter, cancel }: { now: number; enter: Enter; cancel: (call?: Call) => void; calls: Call[]; photos: boolean }) {
   const [selected, setSelected] = useState<Call>()
   return <>
-    {selected && <Modal titleId="call-title" onClose={() => setSelected(undefined)}>
+    {selected && <SidePanel titleId="call-title" onClose={() => setSelected(undefined)}>
       <header><h2 id="call-title">{selected.name}</h2>
-        <p>{selected.day}, Oct {selected.date} · {selected.time} IST</p></header>
+        <p>{calendar(selected.slot, now).label} · {selected.time} IST</p></header>
       <p className="bk-warning">{selected.mode} · {selected.minutes} min · {price(selected.amount)}</p>
       <footer><button className="bk-btn" onClick={() => setSelected(undefined)}>Done</button></footer>
-    </Modal>}
+    </SidePanel>}
     <h2 className="bk-heading">Upcoming <b>{calls.length}</b></h2>
     {!calls.length && <p>No upcoming calls</p>}
     {!!calls.length && <div className="bk-upcoming">{calls.map(call => {
+      const date = calendar(call.slot, now)
       const { ready, live, countdown } = timing(call, now)
       return (
       <article key={call.id}>
-        <div className="bk-date">{call.day}<strong>{call.date}</strong></div>
+        <div className="bk-date">{date.day}<strong>{date.date}</strong></div>
         <Avatar call={call} photos={photos} />
         <div className="bk-call-description"><h3>{call.name}</h3>
           <p><Icon name={call.mode === 'Voice' ? 'phone' : 'video'} />{call.time} · {call.mode} · {call.minutes} min · {price(call.amount)}</p>
@@ -49,31 +51,32 @@ function Upcoming({ calls, photos, now, enter, cancel }: { now: number; enter: E
           <span>{live ? 'Live' : <><Icon name="clock" />Starts in {countdown}</>}</span>
           <button className={'bk-btn ' + (live ? 'red' : 'dark')} onClick={() => enter(call)}>
             <Icon name="video" />{live ? 'Join now' : 'Join'}</button>
-        </div> : call.day === 'Today' ? <span><Icon name="clock" />Starts in {countdown}</span> : <button className="bk-btn" onClick={() => setSelected(call)}>Details</button>}
-        <Link aria-label="Manage upcoming calls" to="/bookings/upcoming" className="bk-more">···</Link>
+        </div> : call === calls[0] ? <span><Icon name="clock" />Starts in {countdown}</span> : <button className="bk-btn" onClick={() => setSelected(call)}>Details</button>}
+        <CallMenu name={call.name} live={live} details={() => setSelected(call)} cancel={() => cancel(call)} />
       </article>)
     })}</div>}
-    {calls.some(call => Date.parse(call.slot) > now) && <button className="bk-cancel" onClick={cancel}>Cancel all upcoming calls</button>}
+    {calls.some(call => Date.parse(call.slot) > now) && <button className="bk-cancel" onClick={() => cancel()}>Cancel all upcoming calls</button>}
   </>
 }
 
 function CallSummary({ after, dialog, next, now, enter }: { now: number; enter: Enter; next: Call; after: boolean; dialog: boolean }) {
   const { ready, live, mins, countdown, opens } = timing(next, now)
   const name = next.name.split(' ')[0]
-  const start = next.time.split(' – ')[0] + ' ' + next.time.slice(-2)
+  const { today, label, start } = calendar(next.slot, now)
+  const day = today ? 'Today' : label
   return <aside className="bk-summary">
     {after && <>
       <div className="bk-totals">
         <section><h3><Icon name="bell" />Needs your response</h3><b>{report.pending}</b><small>{report.breakdown}</small></section>
-        <section><h3><Icon name="calendar" />Upcoming this week</h3><b>{report.upcoming}</b><small>Next: {next.day}, {start}</small></section>
+        <section><h3><Icon name="calendar" />Upcoming this week</h3><b>{report.upcoming}</b><small>Next: {day}, {start}</small></section>
       </div>
       <section><h3><Icon name="wallet" />Earned from calls · Oct</h3><b>{price(report.earned)}</b><small>{report.monthlyChange} vs September</small></section>
     </>}
     <section className="bk-next">
-      <div><StatusBadge>{live ? 'Live now' : 'Next call'}</StatusBadge>{live ? 'Started ' + -mins + ' min ago' : 'in ' + countdown}</div>
-      <div><span className="bk-avatar">{next.name[0]}</span><p><strong>{next.name}</strong>{next.day} · {start} · {next.mode} · {next.minutes} min</p></div>
+      <div><StatusBadge>{live ? 'Live now' : 'Next call'}</StatusBadge>{live ? mins === 0 ? 'Just started' : 'Started ' + -mins + ' min ago' : 'in ' + countdown}</div>
+      <div><span className="bk-avatar">{next.name[0]}</span><p><strong>{next.name}</strong>{day} · {start} · {next.mode} · {next.minutes} min</p></div>
       {ready || live ? <button data-live={live} onClick={() => enter(next)}>{live ? 'Join now' : 'Join call'}</button>
-        : <button disabled>Opens at {opens}</button>}
+        : <button disabled>Opens at {opens}{!today && ' · ' + label}</button>}
       <small>{live ? name + ' is waiting for you.' : ready ? 'Check your camera and mic in the lobby before ' + name + ' joins.' : 'You can join 10 minutes before the call.'}</small>
     </section>
     <section className="bk-agent"><Icon name="spark" /><p>Your AI agent spoke with {report.brands.length} brands — {report.brands.join(' and ')}</p>
@@ -89,7 +92,7 @@ function CallSummary({ after, dialog, next, now, enter }: { now: number; enter: 
 type Props = {
   now: number
   enter: Enter
-  cancel: () => void
+  cancel: (call?: Call) => void
   bulk: boolean
   data: Bookings
   active?: FanRequest
@@ -130,7 +133,7 @@ export function Calls({ data, active, decline, busy, accept, now, enter, cancel,
               <div><h3>{item.name}<span><Icon name={item.mode === 'Voice' ? 'phone' : 'video'} />{item.mode} · {item.minutes} min</span></h3>
                 <p>{item.handle} · {item.history}</p></div>
             </div>
-            <div className="bk-when"><Icon name="calendar" />{item.day}, Oct {item.date} · {item.time}</div>
+            <div className="bk-when"><Icon name="calendar" />{calendar(item.slot, now).label} · {item.time}</div>
             {!joining && item.competing > 0 && <StatusBadge><Icon name="clock" />1 other request for this time · the first one you accept gets the slot</StatusBadge>}
             {(after || active) && <p className="bk-excerpt">"{item.message}"</p>}
             <div className="bk-row-actions">

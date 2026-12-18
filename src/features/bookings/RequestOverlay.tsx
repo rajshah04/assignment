@@ -1,3 +1,4 @@
+import { calendar } from '../../services/clock'
 import { useState } from 'react'
 import { Modal, SidePanel, StatusBadge } from '../../components/ui/BookingControls'
 import { Button } from '../../components/ui/Controls'
@@ -20,7 +21,7 @@ export function RequestOverlay({ request, decline, close, openDecline, busy, res
   const [shareLink, setShareLink] = useState(true)
   const name = firstName(request)
   const amount = price(request.amount)
-  const date = request.day + ', Oct ' + request.date
+  const date = calendar(request.slot).label
   const mode = request.mode + ' call · ' + request.minutes + ' min'
   const options = { titleId: 'bk-title', busy, onClose: close }
 

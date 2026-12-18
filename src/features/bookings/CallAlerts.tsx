@@ -4,19 +4,21 @@ import { Button } from '../../components/ui/Controls'
 import { Modal } from '../../components/ui/BookingControls'
 import { creator, firstName, type Call } from '../../services/bookings'
 import { minute, timing } from '../../services/clock'
-import { Icon, PageHeader } from './Dashboard'
+import { Icon } from './Dashboard'
 
 export type Enter = (call: Call) => void
 
-export function NotificationHost({ calls, now, enter, lobbyId }: { lobbyId?: string; calls: Call[]; now: number; enter: Enter }) {
+export function NotificationHost({ calls, now, enter, lobbyId, alertScope }: { alertScope?: string; lobbyId?: string; calls: Call[]; now: number; enter: Enter }) {
   const [, refresh] = useState(0)
   for (const call of calls) {
     const { phase, live, mins } = timing(call, now)
     if (!phase || call.joined || (!live && call.id === lobbyId)) continue
+    const storage = alertScope ? sessionStorage : localStorage
     const key = ['alert', creator().username, call.id, call.slot, phase].join('.')
-    if (Number(localStorage.getItem(key)) > now) continue
+    const alertKey = alertScope ? alertScope + '.' + key : key
+    if (Number(storage.getItem(alertKey)) > now) continue
     function hide(until = Infinity) {
-      localStorage.setItem(key, String(until))
+      storage.setItem(alertKey, String(until))
       refresh(n => n + 1)
     }
     const name = firstName(call)
@@ -38,15 +40,6 @@ export function NotificationHost({ calls, now, enter, lobbyId }: { lobbyId?: str
   return null
 }
 
-export function Overview() {
-  return <div className="bk-overview">
-    <PageHeader title={'Good afternoon, ' + creator().firstName} description="Here’s what’s happening with your page today." />
-    <div aria-hidden>{Array.from({ length: 6 }, (_, i) => <section key={i}>
-      {Array.from({ length: i < 4 ? 2 : 6 }, (_, j) => <i key={j} />)}
-    </section>)}</div>
-  </div>
-}
-
 export function Lobby({ call, now, enter }: { call?: Call; now: number; enter: Enter }) {
   const state = call && timing(call, now)
   return <section className="bk-hours">
@@ -60,13 +53,14 @@ export function Lobby({ call, now, enter }: { call?: Call; now: number; enter: E
   </section>
 }
 
-export function CancelCalls({ count, busy, close, confirm }: {
-  count: number; busy: boolean; close: () => void; confirm: () => void
+export function CancelCalls({ count, call, busy, close, confirm }: {
+  count: number; call?: Call; busy: boolean; close: () => void; confirm: () => void
 }) {
   return <Modal titleId="cancel-title" busy={busy} onClose={close}>
-    <h2 id="cancel-title">Cancel all upcoming calls?</h2>
-    <p className="bk-warning">This will cancel {count} upcoming {count === 1 ? 'call' : 'calls'}. Pending requests and live calls won’t change.</p>
-    <footer><button className="bk-btn" disabled={busy} onClick={close}>Keep calls</button>
+    <h2 id="cancel-title">{call ? 'Cancel call with ' + call.name + '?' : 'Cancel all upcoming calls?'}</h2>
+    {call ? <p className="bk-warning">{call.mode} · {call.minutes} min · {call.time} IST. Your other calls won’t change.</p>
+      : <p className="bk-warning">This will cancel {count} upcoming {count === 1 ? 'call' : 'calls'}. Pending requests and live calls won’t change.</p>}
+    <footer><button className="bk-btn" disabled={busy} onClick={close}>{call ? 'Keep call' : 'Keep calls'}</button>
       <Button className="bk-btn red" loading={busy} onClick={confirm}>Confirm cancellation</Button></footer>
   </Modal>
 }

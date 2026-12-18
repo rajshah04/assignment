@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useBlocker, useNavigate } from 'react-router-dom'
+import { Link, useBlocker, useLocation, useNavigate } from 'react-router-dom'
 import { Modal, Tabs } from '../../components/ui/BookingControls'
 import { recommended, zones, type Schedule } from '../../services/schedule'
 import { Icon, PageHeader } from './Dashboard'
@@ -35,6 +35,7 @@ export function Pricing() {
 export function Availability({ savedSchedule, save, busy, saved, error }: {
   savedSchedule: Schedule; save: (value: Schedule) => void; busy: boolean; saved: boolean; error?: string
 }) {
+  const { search } = useLocation()
   const [draftSchedule, setDraft] = useState(() => structuredClone(savedSchedule))
   const [editing, setEditing] = useState<{ row: number; slot?: number }>()
   const [calendar, setCalendar] = useState(false)
@@ -51,8 +52,8 @@ export function Availability({ savedSchedule, save, busy, saved, error }: {
   const change = (patch: Partial<Schedule>) => setDraft({ ...draftSchedule, ...patch })
   const action = editing !== undefined || calendar
   const expanded = !!pendingDestination || calendar
-  return <div className="av" data-compact-tabs={!expanded} data-editing={action} data-compact={!!editing || busy || saved}>
-    <Link className="bk-back" to="/bookings" onClick={e => { if (busy) e.preventDefault() }}>← Bookings</Link>
+  return <div className="av" data-compact-tabs={!expanded} data-editing={action}>
+    <Link className="bk-back" to={'/bookings' + search} onClick={e => { if (busy) e.preventDefault() }}>← Bookings</Link>
     <PageHeader title={expanded ? 'Availability & pricing' : 'Availability'} description="Set when people can book you, and what your calls cost.">
       <div className="bk-actions">
         <label className="av-zone"><Icon name="globe" />{zone}<Icon name="down" />

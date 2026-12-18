@@ -48,14 +48,16 @@ On first visit, choose **Set up bookings**. Make an edit before saving. For exam
 
 | Pending request | Date and time in IST | Call | Amount |
 | --- | --- | --- | --- |
-| Priya Sharma | October 8, 2026, 4 PM | 30-minute video | ₹1,500 |
-| Rohan Mehta | October 9, 2026, 11 AM | 15-minute voice | ₹800 |
+| Priya Sharma | 3 days after Kabir’s call, 4 PM | 30-minute video | ₹1,500 |
+| Rohan Mehta | 4 days after Kabir’s call, 11 AM | 15-minute voice | ₹800 |
 
-Choose **View details** on Priya’s request, then **Decline** and confirm the refund. **Undo** restores the request if its slot is still free. The upcoming list also supports bulk cancellation with confirmation.
+Choose **View details** on Priya’s request, then **Decline** and confirm the refund. **Undo** restores the request if its slot is still free. On an upcoming row, use **Details** or **⋯ → View details** to open the call panel. **⋯ → Cancel call** asks for confirmation and removes only that booking. Use the arrow keys to move between menu items and Escape to close. **Cancel all upcoming calls** is a separate action. Live calls and pending requests are preserved.
 
-### Simulated clock
+### Live time and test controls
 
-Kabir Singh’s video call runs from 4 PM to 4:30 PM IST on October 5, 2026. After saving availability, open any of these paths on the local server. The clock advances from the supplied time and follows navigation in the same tab.
+The app uses the current time in Asia/Kolkata (IST), regardless of the browser’s time zone. On first setup, Kabir Singh’s 30-minute video call starts at 4 PM today. If the call is in progress it appears live. From 4:30 PM onward a new demo starts with tomorrow’s 4 PM slot. Ananya Rao and Meera Iyer are scheduled two and five days after Kabir. Saved slots keep their dates across reloads.
+
+At 11:51 AM IST, a 4 PM call today shows **Starts in 4h 9m**. Joining opens at 3:50 PM. For testing, append `?now=HH:mm` to set the clock on Kabir’s seeded date. The test clock keeps running across links and reloads in the current tab. Use `/dashboard?now=real` to clear it, or start a fresh browser session for real time. Changing the override resets simulated snoozes and dismissals without changing real alerts or undoing cancellations. The reminder and live banners also work before availability setup on `/dashboard` and `/bookings`.
 
 | Path | State |
 | --- | --- |
@@ -67,7 +69,7 @@ Kabir Singh’s video call runs from 4 PM to 4:30 PM IST on October 5, 2026. Aft
 | `/bookings?now=16:02` | Live call, 2 minutes late |
 | `/bookings?now=16:30` | Kabir’s call has ended |
 
-A dismissed notification stays dismissed for that booking and phase. Use a fresh browser profile or clear the site’s local and session storage to reset the demo. Pricing, brands and history are reserved pages. The lobby is a placeholder.
+A dismissed notification stays dismissed for that booking and phase while the same clock is active. Use a fresh browser profile or clear the site’s local and session storage to reset the demo. Home opens the dashboard. The other sidebar sections, Pricing and history show a Coming soon page. The lobby is a placeholder.
 
 ## Tech stack and structure
 

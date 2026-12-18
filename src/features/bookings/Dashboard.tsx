@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { groups, navigation, activeRoute } from './navigation'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { creator, sidebarAccount, sample, price } from '../../services/bookings'
 
@@ -31,24 +32,21 @@ export function Icon({ name }: { name: keyof typeof paths }) {
     strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
 }
 
-const groups = [
-  ['Overview', [['home', 'Home'], ['calendar', 'Bookings'], ['chat', 'Messages'], ['chart', 'Analytics']]],
-  ['Main', [['shake', 'Brands & Work'], ['bolt', 'DM Automation'], ['media', 'Scheduling Posts']]],
-  ['More', [['wallet', 'Wallet & Earnings'], ['book', 'Learn & Earn']]],
-] as const
 
 export function Dashboard({ children, variant, notifications }: { notifications?: ReactNode; children: ReactNode; variant: string }) {
   const user = creator()
   const { pathname } = useLocation()
+  const active = activeRoute(pathname)
   return (
     <div className="dashboard font-geist" data-view={variant}>
       <aside className="bk-sidebar">
         <Link to="/" className="bk-brand"><i />Creators.app</Link>
         <details key={pathname} className="bk-mobile-nav">
           <summary>Menu</summary>
-          <nav><Link to="/dashboard">Home</Link><Link to="/bookings">Bookings</Link>
+          <nav>{navigation.map(([icon,label,path]) =>
+            <Link key={icon} to={path} aria-current={active === path ? 'page' : undefined}>{label}</Link>)}
             <Link to="/bookings/availability">Availability</Link><Link to="/bookings/pricing">Pricing</Link>
-            <Link to="/bookings/history">Past calls</Link><Link to="/bookings/brands">Brands</Link>
+            <Link to="/bookings/history">Past calls</Link><Link aria-current={active === '/dashboard/account' ? 'page' : undefined} to="/dashboard/account">Account</Link>
             <Link to="/website">Your website</Link><Link to="/">Landing page</Link>
           </nav>
         </details>
@@ -59,18 +57,16 @@ export function Dashboard({ children, variant, notifications }: { notifications?
         <nav>{groups.map(([name, links]) =>
           <section key={name}>
             <h2 className="bk-nav-title">{name}</h2>
-            {links.map(([icon, label]) => {
+            {links.map(([icon, label, path]) => {
               const content = <><Icon name={icon} />{label}{icon === 'shake' && <em>3</em>}</>
-              return icon === 'home' || icon === 'calendar' || icon === 'shake'
-                ? <Link key={label} aria-current={icon === 'calendar' ? 'page' : undefined}
-                    to={icon === 'home' ? '/dashboard' : icon === 'shake' ? '/bookings/brands' : '/bookings'}>{content}</Link>
-                : <div key={label} data-item={icon}>{content}</div>
+              return <Link key={label} aria-current={active === path ? 'page' : undefined}
+                aria-label={label} to={path}>{content}</Link>
             })}
           </section>)}</nav>
-        <div className="bk-account font-manrope"><b>KD</b>
+        <Link to="/dashboard/account" aria-current={active === '/dashboard/account' ? 'page' : undefined} className="bk-account font-manrope"><b>KD</b>
           <div>{sidebarAccount.name}<small>{sidebarAccount.email}</small></div>
           <span><Icon name="up" /><Icon name="down" /></span>
-        </div>
+        </Link>
       </aside>
       <main className="bk-main">{children}</main>
       {notifications}
@@ -79,9 +75,36 @@ export function Dashboard({ children, variant, notifications }: { notifications?
 }
 
 export function PageHeader({ title = 'Bookings', description, children }: {
-  title?: string; description: string; children?: ReactNode
+  title?: string; description?: string; children?: ReactNode
 }) {
-  return <header className="bk-header"><div><h1>{title}</h1><p>{description}</p></div>{children}</header>
+  return <header className="bk-header"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{children}</header>
+}
+
+export function ComingSoon() {
+  return <section className="bk-coming-soon">
+    <h2>Coming soon</h2>
+    <p>This section is on the way.</p>
+    <Link className="bk-btn dark" to="/bookings">Go to Bookings</Link>
+  </section>
+}
+
+export function Overview({ now }: { now: number }) {
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 1500)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const hour = Number(new Date(now).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }))
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  return <div className="bk-overview">
+    <PageHeader title={greeting + ', ' + creator().firstName} description="Here’s what’s happening with your page today." />
+    {loading ? <div className="bk-skeleton" role="status" aria-label="Loading dashboard">
+      {Array.from({ length: 6 }, (_, i) => <section key={i} aria-hidden>
+        {Array.from({ length: i < 4 ? 2 : 6 }, (_, j) => <i key={j} />)}
+      </section>)}
+    </div> : <ComingSoon />}
+  </div>
 }
 
 export function FirstVisit() {
