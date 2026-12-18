@@ -2,7 +2,7 @@
 
 Creators.app is a frontend assignment for creator onboarding and call bookings. A creator can sign in, crop a profile photo, customize a website, set weekly hours, respond to paid requests and join a scheduled call.
 
-**Live demo** · [Deployment link placeholder](https://your-deployment.vercel.app)
+**Live demo** · https://assignment-virid-nu.vercel.app
 
 The backend is intentionally mocked because the assignment focuses on the frontend. Requests take about 700–750 ms. The browser stores the session, website choices, saved availability and bookings locally. Authentication, refunds, notifications and calls are simulated. No real payments, messages or video connections are made.
 
@@ -69,7 +69,7 @@ Use `?now=HH:mm` for today or `?now=YYYY-MM-DDTHH:mm` for a specific IST date. T
 | `/bookings?now=16:02&call=16:00` | Live call, 2 minutes late |
 | `/bookings?now=16:30&call=16:00` | Kabir’s call has ended |
 
-A dismissed notification stays dismissed for that booking and phase while the same clock is active. Use a fresh browser profile or clear the site’s local and session storage to reset the demo. Home opens the dashboard. The other sidebar sections and Pricing show a Coming soon page. The lobby is a placeholder.
+A dismissed notification stays dismissed for that booking and phase while the same clock is active. Use a fresh browser profile or clear the site’s local and session storage to reset the demo. Home opens the dashboard. The Bookings tabs switch between fan calls and the Brands empty state at `/bookings/brands`. Use the left and right arrow keys to switch tabs. Brands & Work opens the same Brands view. The other placeholder sections and Pricing show a Coming soon page. The lobby is a placeholder.
 
 ## Tech stack and structure
 
