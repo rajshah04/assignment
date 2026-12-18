@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { creator, sidebarAccount, sample, price } from '../../services/bookings'
 
 const paths = {
+  price: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 5v2m0 10v2m4-12h-6a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H8',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M4 7h16M4 17h16M12 2q-9 10 0 20 9-10 0-20',
   shield: 'M4 3h16v8q0 7-8 10-8-3-8-10z',
   home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',

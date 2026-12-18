@@ -140,4 +140,17 @@
   .av-link { right: 6px; gap: 6px; }
   .av-editor { flex-wrap: wrap; }
 }
+.av .bk-tabs { gap: 0; }
+.av .bk-tabs button { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 109px; }
+.av .bk-tabs button:first-child { min-width: 134px; }
+.av .bk-modal:has(.av-leave) { width: 440px; translate: none; }
+.av .bk-modal:has(.av-leave) .bk-overlay-content { padding: 0; }
+.av .bk-modal .av-leave { display: grid; padding: 24px; gap: 14px; }
+.av .av-leave h2 { font-size: 18px; line-height: 23px; }
+.av-leave p { color: var(--muted); line-height: 21px; }
+.av .av-leave footer { align-items: flex-start; }
+.av-leave [role=alert] { color: var(--red); }
+.av-leave .bk-btn { flex: 1; }
+.av-leave > button { color: var(--ink); font-weight: 600; font-size: 13px; line-height: 17px; }
+
 

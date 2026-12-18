@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { Toast } from '../components/ui/BookingControls'
-import { Dashboard, FirstVisit } from '../features/bookings/Dashboard'
+import { Dashboard, FirstVisit, PageHeader } from '../features/bookings/Dashboard'
 import { Calls } from '../features/bookings/Calls'
-import { Availability } from '../features/bookings/Availability'
+import { Availability, Pricing } from '../features/bookings/Availability'
 import { RequestOverlay } from '../features/bookings/RequestOverlay'
 import { bookingService, creator, firstName, price, type Bookings, type Decline, type FanRequest, type Refund } from '../services/bookings'
 import { useClock, timing, currentTime } from '../services/clock'
@@ -23,11 +23,14 @@ export function BookingsPage() {
   const [confirming, setConfirming] = useState(false)
   const match = useMatch('/bookings/requests/:id/*')
   const availability = !!useMatch('/bookings/availability')
+  const pricing = !!useMatch('/bookings/pricing')
+  const placeholder = useMatch('/bookings/brands') ? 'Brands' : location.pathname === '/bookings/history' ? 'Past calls' : null
   const decline = match?.params['*'] === 'decline'
   const username = creator().username
   const service = useMemo(() => bookingService(username), [username])
   const [data, setData] = useState<Bookings>()
   const [busy, setBusy] = useState(false)
+  const [saveError, setSaveError] = useState<string>()
   const [notice, setNotice] = useState<Notice>()
   const dismiss = useCallback(() => setNotice(undefined), [])
   useEffect(() => {
@@ -53,7 +56,7 @@ export function BookingsPage() {
     if (!match) window.scrollTo(0, 0)
   }, [location.pathname, match])
 
-  async function run(task: () => Promise<Bookings>, success: (saved: Bookings) => void) {
+  async function run(task: () => Promise<Bookings>, success: (saved: Bookings) => void, taskType?: 'save') {
     if (busy) return
     setBusy(true)
     try {
@@ -61,6 +64,10 @@ export function BookingsPage() {
       setData(saved)
       success(saved)
     } catch (error) {
+      if (taskType === 'save') {
+        setSaveError('Could not save availability. Please try again.')
+        return
+      }
       setData(await service.load())
       navigate('/bookings', { replace: true })
       setNotice({ text: error instanceof Error ? error.message : 'Please try again.' })
@@ -78,7 +85,8 @@ export function BookingsPage() {
   }
 
   function save(schedule: Bookings['savedSchedule']) {
-    void run(() => service.save(schedule), () => setNotice({ availability: true, text: 'Availability saved · Your booked calls stay as they are' }))
+    setSaveError(undefined)
+    void run(() => service.save(schedule), () => setNotice({ availability: true, text: 'Availability saved · Your booked calls stay as they are' }), 'save')
   }
 
   const upcoming = data?.setupComplete ? data.upcoming.filter(call => !timing(call, now).ended) : []
@@ -107,7 +115,9 @@ export function BookingsPage() {
       {!data ? <p role="status">Loading bookings…</p>
         : home ? <Overview />
         : lobby ? <Lobby call={upcoming.find(call => call.id === lobby.params.id)} now={now} enter={enter} />
-        : availability ? <Availability savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
+        : pricing ? <Pricing />
+        : placeholder ? <PageHeader title={placeholder} description="Coming soon" />
+        : availability ? <Availability error={saveError} savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
         : !data.setupComplete ? <FirstVisit />
         : <Calls data={{ ...data, upcoming }} now={now} enter={enter} bulk={bulk} cancel={() => setConfirming(true)} active={active} decline={decline} busy={busy} accept={respond} />}
       {active && <RequestOverlay key={location.pathname} request={active} decline={decline} busy={busy}

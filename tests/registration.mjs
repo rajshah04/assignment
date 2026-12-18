@@ -124,9 +124,10 @@ try {
   await button('Urbanist').click()
   await expect(page.getByText('creators.app/raj.shah')).toBeVisible()
   await button('Complete Building the Website').click()
-  await button('Log Out').waitFor()
+  await expect(page).toHaveURL(/\/bookings$/)
   await page.reload()
-  await expect(page.getByText('Aanya Kapoor')).toBeVisible()
+  await expect(page.locator('.bk-site-link')).toContainText('creators.app/raj.shah')
+  await page.getByRole('heading', { name: 'Bookings', exact: true }).waitFor()
   await capture('logged-in')
   expect(errors).toEqual([])
 } finally {

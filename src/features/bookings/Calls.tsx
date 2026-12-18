@@ -107,7 +107,7 @@ export function Calls({ data, active, decline, busy, accept, now, enter, cancel,
       <section>
         <div className="bk-tools">
           {active && <Tabs items={['Brands', 'Fans']} value="Fans" />}
-          <span>Past calls <Icon name="right" /></span>
+          <span><Link to="/bookings/history">Past calls</Link><Icon name="right" /></span>
         </div>
         <div className="bk-request-heading">
           <h2 className="bk-heading">Needs your response <b>{data.pending.length}</b></h2>

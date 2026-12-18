@@ -62,9 +62,10 @@ try {
   await expect.poll(() => preview.evaluate(node => node.scrollTop)).toBeGreaterThan(0)
   await button('Red').click()
   await button('Skip to Dashboard').click()
-  await button('Log Out').waitFor()
+  await expect(page).toHaveURL(/\/bookings$/)
+  await expect(page.getByRole('heading', { name: 'Bookings', exact: true })).toBeVisible()
   await page.reload()
-  await page.getByRole('link', { name: 'Your Website' }).click()
+  await page.locator('.bk-site-link').click()
   for (const name of ['Red', 'Urbanist']) await expect(button(name)).toHaveAttribute('aria-pressed', 'true')
   await button('Purple').click()
   await button('Geist').click()
@@ -78,7 +79,8 @@ try {
     expect(panel.y).toBeGreaterThan(box.y + box.height)
   }
   await button('Complete Building the Website').click()
-  await button('Log Out').waitFor()
+  await expect(page).toHaveURL(/\/bookings$/)
+  await expect(page.getByRole('heading', { name: 'Bookings', exact: true })).toBeVisible()
 } finally {
   await browser.close()
 }

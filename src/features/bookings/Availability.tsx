@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Tabs } from '../../components/ui/BookingControls'
+import { useEffect, useState } from 'react'
+import { Link, useBlocker, useNavigate } from 'react-router-dom'
+import { Modal, Tabs } from '../../components/ui/BookingControls'
 import { bookingLink } from '../../services/bookings'
 import { recommended, zones, type Schedule } from '../../services/schedule'
 import { Icon, PageHeader } from './Dashboard'
@@ -27,19 +27,46 @@ function BookingLink() {
   </div>
 }
 
-export function Availability({ savedSchedule, save, busy, saved }: {
-  savedSchedule: Schedule; save: (value: Schedule) => void; busy: boolean; saved: boolean
+function EditorTabs({ pricing = false }: { pricing?: boolean }) {
+  const navigate = useNavigate()
+  const selected = pricing ? 'Pricing' : 'Availability'
+  return <Tabs items={['Availability', 'Pricing']} value={selected} label="Booking settings"
+    icons={{ Availability: <Icon name="calendar" />, Pricing: <Icon name="price" /> }}
+    onChange={item => {
+      if (item !== selected) navigate(item === 'Pricing' ? '/bookings/pricing' : '/bookings/availability', { state: { tabSwitch: true } })
+    }} />
+}
+
+export function Pricing() {
+  return <div className="av">
+    <Link className="bk-back" to="/bookings">← Bookings</Link>
+    <PageHeader title="Availability & pricing" description="Set when people can book you, and what your calls cost." />
+    <EditorTabs pricing />
+    <section className="bk-hours"><h2>Pricing</h2><p>Coming soon</p></section>
+  </div>
+}
+
+export function Availability({ savedSchedule, save, busy, saved, error }: {
+  savedSchedule: Schedule; save: (value: Schedule) => void; busy: boolean; saved: boolean; error?: string
 }) {
   const [draftSchedule, setDraft] = useState(() => structuredClone(savedSchedule))
   const [editing, setEditing] = useState<{ row: number; slot?: number }>()
   const [calendar, setCalendar] = useState(false)
   const { weeklyHours, blocks, rules, zone } = draftSchedule
   const dirty = JSON.stringify(draftSchedule) !== JSON.stringify(savedSchedule)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    dirty && currentLocation.pathname !== nextLocation.pathname)
+  const pendingDestination = blocker.state === 'blocked' ? blocker.location : undefined
+  const pricing = pendingDestination?.pathname === '/bookings/pricing' && pendingDestination.state?.tabSwitch
+  // Only a successful save can make a blocked draft clean.
+  useEffect(() => {
+    if (!dirty && !busy && blocker.state === 'blocked') blocker.proceed()
+  }, [dirty, busy, blocker])
   const change = (patch: Partial<Schedule>) => setDraft({ ...draftSchedule, ...patch })
   const action = editing !== undefined || calendar
   return <div className="av" data-editing={action} data-compact={!!editing || busy || saved}>
     <Link className="bk-back" to="/bookings" onClick={e => { if (busy) e.preventDefault() }}>← Bookings</Link>
-    <PageHeader title={calendar ? 'Availability & pricing' : 'Availability'} description="Set when people can book you, and what your calls cost.">
+    <PageHeader title="Availability & pricing" description="Set when people can book you, and what your calls cost.">
       <div className="bk-actions">
         <label className="av-zone"><Icon name="globe" />{zone}<Icon name="down" />
           <select aria-label="Time zone" value={zone} disabled={busy} onChange={e => change({ zone: e.target.value })}>
@@ -50,7 +77,8 @@ export function Availability({ savedSchedule, save, busy, saved }: {
           aria-busy={busy} onClick={() => save(draftSchedule)}>{busy ? 'Saving…' : 'Save availability'}</button>
       </div>
     </PageHeader>
-    {calendar && <Tabs items={['Availability','Pricing']} value="Availability" />}
+    <EditorTabs />
+    {error && !pendingDestination && <p role="alert">{error}</p>}
     <fieldset className="av-grid" disabled={busy}>
       <Weekly days={weeklyHours} change={days => change({ weeklyHours: days })} editing={editing} setEditing={setEditing} />
       <aside>
@@ -67,7 +95,7 @@ export function Availability({ savedSchedule, save, busy, saved }: {
           </label>)}
           <button onClick={() => change({ rules: { ...recommended } })}>Reset to recommended</button>
         </section>
-        {!action && !busy && !saved && <section className="av-barter"><h2>Barter collaborations</h2>
+        {!pendingDestination && !action && !busy && !saved && <section className="av-barter"><h2>Barter collaborations</h2>
           <p>Whether brands can offer you a product-exchange deal instead of a paid one — based on your Instagram follower count.</p>
           <strong>Available to you — under 10,000 Instagram followers</strong>
           <p>AI never takes a barter call, even if your AI agent is on. You’ll handle those yourself.</p>
@@ -75,7 +103,22 @@ export function Availability({ savedSchedule, save, busy, saved }: {
       </aside>
     </fieldset>
     {!saved && <BookingLink />}
-    {calendar && <Calendar blocks={blocks} close={() => setCalendar(false)} add={item => {
+    {blocker.state === 'blocked' && <Modal titleId="leave-title" hideClose busy={busy} onClose={blocker.reset}>
+      <div className="av-leave">
+        <h2 id="leave-title">Save changes to availability?</h2>
+        <p>{pricing ? 'You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost.'
+          : 'You changed your weekly hours. If you leave now, these changes won’t be saved.'}</p>
+        {error && <p role="alert">{error}</p>}
+        <footer>
+          <button className="bk-btn" disabled={busy} onClick={blocker.proceed}>Discard</button>
+          <button className="bk-btn dark" disabled={busy} aria-busy={busy} onClick={() => save(draftSchedule)}>
+            {busy ? 'Saving…' : pricing ? 'Save availability' : 'Save and leave'}
+          </button>
+        </footer>
+        <button disabled={busy} onClick={blocker.reset}>{pricing ? 'Stay on Availability' : 'Keep editing'}</button>
+      </div>
+    </Modal>}
+    {calendar && !pendingDestination && <Calendar blocks={blocks} close={() => setCalendar(false)} add={item => {
       change({ blocks: [...blocks, item].sort((a,b) => a.start.localeCompare(b.start)) })
       setCalendar(false)
     }} />}

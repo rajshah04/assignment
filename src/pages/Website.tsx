@@ -4,7 +4,7 @@ import { finishSession, readProfile } from '../services/auth'
 import { CreatorPreview, Icon } from './CreatorPreview'
 import '../theme/website.css'
 
-const destination = '/'
+const destination = '/bookings'
 const fonts = ['Geist', 'Figtree', 'DM Sans', 'Urbanist']
 const colors = ['Purple', 'Charcoal', 'Orange', 'Red']
 const example = { firstName: 'Aanya', lastName: 'Kapoor', username: 'aanya', photo: '' }

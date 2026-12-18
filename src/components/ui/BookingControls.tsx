@@ -6,9 +6,10 @@ type OverlayProps = {
   children: ReactNode
   onClose: () => void
   busy?: boolean
+  hideClose?: boolean
 }
 
-export function Modal({ titleId, children, onClose, busy, panel }: OverlayProps & { panel?: boolean }) {
+export function Modal({ titleId, children, onClose, busy, panel, hideClose }: OverlayProps & { panel?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -20,7 +21,7 @@ export function Modal({ titleId, children, onClose, busy, panel }: OverlayProps 
       onCancel={e => { e.preventDefault(); if (!busy) onClose() }}
       onClick={e => { if (e.target === ref.current && !busy) onClose() }}>
       <div className="bk-overlay-content">
-        <button className="bk-close" disabled={busy} type="button" aria-label="Close" onClick={onClose} />
+        {!hideClose && <button className="bk-close" disabled={busy} type="button" aria-label="Close" onClick={onClose} />}
         {children}
       </div>
     </dialog>
@@ -51,11 +52,11 @@ export function StatusBadge({ children, tone = 'neutral' }: { children: ReactNod
   return <span className="bk-badge" data-tone={tone}>{children}</span>
 }
 
-export function Tabs({ items, value, onChange }: { items: string[]; value: string; onChange?: (item: string) => void }) {
+export function Tabs({ items, value, onChange, icons, label = "Booking type" }: { icons?: Record<string, ReactNode>; label?: string; items: string[]; value: string; onChange?: (item: string) => void }) {
   return (
-    <div className="bk-tabs" role="group" aria-label="Booking type">
+    <div className="bk-tabs" role="group" aria-label={label}>
       {items.map(item => <button key={item} type="button" aria-pressed={item === value}
-        disabled={!onChange} onClick={() => onChange?.(item)}>{item}</button>)}
+        disabled={!onChange} onClick={() => onChange?.(item)}>{icons?.[item]}{item}</button>)}
     </div>
   )
 }

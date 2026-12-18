@@ -6,11 +6,13 @@ import { Verification } from './features/auth/Verification'
 import { Password, Recovery } from './features/auth/Password'
 import { Profile } from './features/auth/Profile'
 import { Website } from './pages/Website'
-import { BookingsPage } from './pages/Bookings'
+import { lazy, Suspense } from 'react'
+
+const BookingsPage = lazy(() => import('./pages/Bookings').then(module => ({ default: module.BookingsPage })))
 
 export default function App() {
   return (
-    <>
+    <Suspense fallback={null}>
       <Landing />
       <Routes>
         <Route path="/dashboard" element={<BookingsPage />} />
@@ -26,6 +28,6 @@ export default function App() {
         <Route path="/website" element={<Website />} />
         <Route path="*" element={null} />
       </Routes>
-    </>
+    </Suspense>
   )
 }
