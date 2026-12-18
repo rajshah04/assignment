@@ -7,7 +7,7 @@ import { sendCode, verifyCode } from '../../services/auth'
 const empty = () => Array<string>(6).fill('')
 
 export function Verification() {
-  const phone = localStorage.getItem('auth.phone') || '+91 98765 43210'
+  const phone = sessionStorage.getItem('auth.phone')!
   const [digits, setDigits] = useState(empty)
   const [seconds, setSeconds] = useState(30)
   const [expires, setExpires] = useState(() => Date.now() + 30000)

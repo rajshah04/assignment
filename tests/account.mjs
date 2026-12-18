@@ -67,7 +67,7 @@ try {
   await start('raj@example.com')
   await field('Password').fill('Raj@1234')
   await button('Log In').click()
-  await link('Bookings').click()
+  await expect(page).toHaveURL(base + '/bookings')
   await expect(account).toContainText('Raj Shah')
   await expect(account.locator('small')).toHaveText('raj@example.com')
   await expect(account.locator('b')).toHaveText('RS')

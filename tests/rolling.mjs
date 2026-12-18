@@ -1,9 +1,10 @@
+import { signedIn } from './helpers/session.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const base = process.env.BASE_URL || 'http://localhost:5173'
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
-  const page = await browser.newPage({ timezoneId: 'America/Los_Angeles' })
+  const page = await browser.newPage({ storageState: signedIn, timezoneId: 'America/Los_Angeles' })
   page.setDefaultTimeout(6000)
   await page.clock.setFixedTime(new Date('2027-01-01T11:51:00+05:30'))
   const go = async time => {

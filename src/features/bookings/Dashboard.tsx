@@ -1,6 +1,6 @@
-import { creator, identity } from '../../services/auth'
+import { creator, identity, logout } from '../../services/auth'
 import { groups, navigation, activeRoute } from './navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { calendar } from '../../services/clock'
 import { type FanRequest, price } from '../../services/bookings'
@@ -42,6 +42,14 @@ export function Dashboard({ children, variant, notifications }: { notifications?
   const avatar = user.photo ? <img src={user.photo} alt="" /> : <b>{initials}</b>
   const { pathname } = useLocation()
   const active = activeRoute(pathname)
+  const account = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    function close(event: PointerEvent) {
+      if (account.current && !account.current.contains(event.target as Node)) account.current.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [])
   return (
     <div className="dashboard font-geist" data-view={variant}>
       <aside className="bk-sidebar">
@@ -53,6 +61,7 @@ export function Dashboard({ children, variant, notifications }: { notifications?
             <Link to="/bookings/availability">Availability</Link><Link to="/bookings/pricing">Pricing</Link>
             <Link to="/bookings/history">Past calls</Link><Link aria-current={active === '/dashboard/account' ? 'page' : undefined} to="/dashboard/account">Account</Link>
             <Link to="/website">Your website</Link><Link to="/">Landing page</Link>
+            <button onClick={logout}>Log out</button>
           </nav>
         </details>
         <div className="bk-nav-title">Your website</div>
@@ -68,11 +77,22 @@ export function Dashboard({ children, variant, notifications }: { notifications?
                 aria-label={label} to={path}>{content}</Link>
             })}
           </section>)}</nav>
-        <Link to="/dashboard/account" aria-current={active === '/dashboard/account' ? 'page' : undefined} className="bk-account font-manrope">
-          {avatar}
-          <div><div title={name}>{name}</div><small title={contact}>{contact}</small></div>
-          <span><Icon name="up" /><Icon name="down" /></span>
-        </Link>
+        <details className="bk-user" ref={account} key={'account-' + pathname} onKeyDown={event => {
+          if (event.key === 'Escape') {
+            event.currentTarget.open = false
+            event.currentTarget.querySelector('summary')?.focus()
+          }
+        }}>
+          <summary aria-label="Account menu" aria-current={active === '/dashboard/account' ? 'page' : undefined} className="bk-account font-manrope">
+            {avatar}
+            <div><div title={name}>{name}</div><small title={contact}>{contact}</small></div>
+            <span><Icon name="up" /><Icon name="down" /></span>
+          </summary>
+          <div className="bk-user-actions">
+            <Link to="/dashboard/account">Account</Link>
+            <button onClick={logout}>Log out</button>
+          </div>
+        </details>
       </aside>
       <main className="bk-main">{children}</main>
       {notifications}

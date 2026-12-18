@@ -1,8 +1,9 @@
+import { signedIn } from './helpers/session.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1024 }, reducedMotion: 'no-preference' })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1024 }, reducedMotion: 'no-preference' })
   page.setDefaultTimeout(5000)
   const base = process.env.BASE_URL || 'http://localhost:5173'
   const loading = page.getByRole('status', { name: 'Loading dashboard' })

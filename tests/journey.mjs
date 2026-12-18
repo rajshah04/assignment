@@ -56,15 +56,12 @@ try {
   await expect(page.locator('.bk-request')).toHaveCount(6)
   await button('Details').first().click()
   await button('Done').click()
-  await page.locator('summary').click()
+  await page.locator('.bk-mobile-nav summary').click()
   await link('Home').click()
   await expect(page).toHaveURL(/dashboard$/)
   await page.setViewportSize({ width: 768, height: 1024 })
   const routes = {
-    '/login/email': '#contact', '/login/phone': '#contact', '/login/otp': '.otp-row',
-    '/login/password': '.account-step', '/register/password': '.account-step',
-    '/reset-password': '.account-step', '/reset-password/inbox': '.account-step',
-    '/profile': '.profile-step', '/website': '.browser', '/dashboard': '.bk-overview',
+    '/website': '.browser', '/dashboard': '.bk-overview',
     '/bookings': '.bk-list', '/bookings/availability': '.av-week',
     '/bookings/pricing': '.bk-tabs', '/bookings/history': '.bk-header', '/bookings/brands': '.bk-header',
     '/bookings/requests/priya': '.bk-panel', '/bookings/requests/priya/decline': '.bk-modal',

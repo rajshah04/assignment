@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { demoCreator, finishSession, readSession } from '../services/auth'
+import { creator, destination, finishSession } from '../services/auth'
 import { CreatorPreview, Icon } from './CreatorPreview'
 import '../theme/website.css'
 
-const destination = '/bookings'
 const fonts = ['Geist', 'Figtree', 'DM Sans', 'Urbanist']
 const colors = ['Purple', 'Charcoal', 'Orange', 'Red']
 const benefits = [
@@ -15,14 +14,14 @@ const benefits = [
 
 export function Website() {
   const navigate = useNavigate()
-  const [profile] = useState(readSession)
+  const [profile] = useState(creator)
   const saved = profile?.website
   const [font, setFont] = useState(saved && fonts.includes(saved.font) ? saved.font : fonts[0])
   const [theme, setTheme] = useState(saved && colors.includes(saved.theme) ? saved.theme : colors[0])
 
   function finish() {
-    finishSession({ ...(profile ?? demoCreator), website: { theme, font } })
-    navigate(destination, { replace: true })
+    finishSession({ ...profile, website: { theme, font } })
+    navigate(destination(), { replace: true })
   }
 
   return (

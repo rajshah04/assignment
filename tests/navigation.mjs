@@ -1,9 +1,10 @@
+import { signedIn } from './helpers/session.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
   const base = process.env.BASE_URL || 'http://localhost:5173'
-  const page = await browser.newPage({ viewport: { width: 1440, height: 650 }, timezoneId: 'America/New_York' })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 650 }, timezoneId: 'America/New_York' })
   page.setDefaultTimeout(6000)
   const button = name => page.getByRole('button', { name, exact: true })
   const sidebar = page.locator('.bk-sidebar')
@@ -26,6 +27,14 @@ try {
   await expect(rows.first()).toContainText('Starts in 2h 20m')
   await expect(button('Opens at 9:20 PM')).toBeDisabled()
   for (const [label, path] of routes) {
+    if (path === '/dashboard/account') {
+      await sidebar.locator('.bk-account').click()
+      await sidebar.locator('.bk-user-actions a').click()
+      await expect(sidebar.locator('.bk-account')).toHaveAttribute('aria-current', 'page')
+      await expect(page).toHaveURL(base + path)
+      await expect(page.getByText('Coming soon')).toBeVisible()
+      continue
+    }
     const item = sidebar.locator(':scope > nav a[href="' + path + '"], :scope > a[href="' + path + '"]')
     await item.click()
     await expect(page).toHaveURL(base + path)

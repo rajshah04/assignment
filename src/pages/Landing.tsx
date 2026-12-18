@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { readSession } from '../services/auth'
+import { logout, readSession } from '../services/auth'
 
 export function Landing() {
   const { pathname } = useLocation()
@@ -13,11 +13,11 @@ export function Landing() {
           {[1, 2, 3, 4].map(n => <span key={n}>Nav {n}</span>)}
         </nav>
         <div className="landing-actions flex items-center justify-end">
-          {session ? <>
+          {session?.stage === 'complete' ? <>
             {session.photo && <img className="size-space-32 rounded-full" src={session.photo} alt="" />}
             <span className="truncate" title={[session.firstName, session.lastName].join(" ")}>{session.firstName} {session.lastName}</span>
             <Link to="/bookings">Bookings</Link>
-            <button onClick={() => { localStorage.removeItem('auth.session'); location.assign('/') }}>Log Out</button>
+            <button onClick={logout}>Log Out</button>
           </> : <>
           <Link to="/login/email" className="text-paint-000100">Sign In</Link>
           <Link to="/login/email" className="rounded-radius-4 bg-paint-1e1e1e px-space-16 py-space-8 text-surface">

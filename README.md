@@ -40,9 +40,13 @@ Start at `/` and choose **Sign In**, **Join as a Creator** or **Get Started**. E
 | OTP | `000000` fails. Any other six digits, such as `123456`, succeed. Resend unlocks after 30 seconds. |
 | Taken usernames | `raj`, `admin`, `creator`. Pick a suggestion or enter another username. |
 | Profile photo | Choose a PNG or JPEG up to 5 MB, adjust the crop and save. A filename containing `fail` or an offline browser triggers upload failure. Reconnect to retry an offline upload, or cancel and select a different file. |
-| Website | Choose a color and font. Both **Complete Building the Website** and **Skip to Dashboard** save the choices and open `/bookings`. |
+| Website | Choose a color and font. Both **Complete Building the Website** and **Skip to Dashboard** save the choices and open the requested page or `/bookings`. |
 
 ### Bookings
+
+**Sign in first** with `raj@example.com` and `Raj@1234`. Bookings, the dashboard, the call lobby and the website preview require a session. Opening a protected link first takes you to email login and returns you to that link, including its query string, after sign-in. New creators finish their profile and website first.
+
+Choose **Log out** from the sidebar account card or mobile menu to return to the landing page. This clears the session, test clock and notification dismissals. Saved hours and booking decisions remain available on the next login. These browser-side checks simulate authentication for the demo.
 
 On first visit, choose **Set up bookings**. Make an edit before saving. For example, copy Monday’s 10 AM–1 PM and 3–6 PM hours to Tuesday through Friday. Reopen Tuesday’s copy control to see matching days disabled. Save and use **Bookings** to return to the list. The travelling example runs from day +12 through +14. In **Add unavailable days**, select days +7 and +8 to see Dev and Kavya as conflicts. Saving keeps these calls booked.
 

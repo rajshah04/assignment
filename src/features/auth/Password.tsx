@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { BackButton, Button, ErrorText, TextField } from '../../components/ui/Controls'
-import { continueAsNewUser, existingEmail, login, resetPassword } from '../../services/auth'
+import { continueAsNewUser, destination, login, resetPassword } from '../../services/auth'
 
 const strong = z.string().min(8).regex(/[a-z]/i).regex(/\d/).regex(/[^a-z0-9\s]/i)
 const requirements = 'Use 8+ characters with a mix of letters, numbers & symbols.'
@@ -19,7 +19,7 @@ function EmailRow({ email }: { email: string }) {
 
 export function Password({ create = false }) {
   const navigate = useNavigate()
-  const email = localStorage.getItem('auth.email') || (create ? 'new.creator@example.com' : existingEmail)
+  const email = sessionStorage.getItem('auth.email')!
   const [visible, setVisible] = useState(false)
   const [password, setPassword] = useState('')
   const [incorrect, setIncorrect] = useState(false)
@@ -33,7 +33,7 @@ export function Password({ create = false }) {
     if (create) {
       await continueAsNewUser('email', email)
       navigate('/profile')
-    } else if (await login(email, password)) navigate('/')
+    } else if (await login(email, password)) navigate(destination(), { replace: true })
     else setIncorrect(true)
   })
 
@@ -73,7 +73,7 @@ export function Password({ create = false }) {
 
 export function Recovery({ inbox = false }) {
   const navigate = useNavigate()
-  const email = localStorage.getItem('auth.email') || existingEmail
+  const email = sessionStorage.getItem('auth.email')!
   const { handleSubmit, formState: { isSubmitting } } = useForm()
   return (
     <form className="account-step" onSubmit={handleSubmit(async () => {

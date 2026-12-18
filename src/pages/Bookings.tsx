@@ -48,8 +48,7 @@ export function BookingsPage() {
   const pending = (data?.pending.filter(r => r.deadline > now) ?? []).map((r, _, list) => ({
     ...r, competing: list.filter(other => other.slot === r.slot).length - 1,
   }))
-  const current = pending.find(item => item.id === match?.params.id)
-  const active = data?.setupComplete ? current : undefined
+  const active = pending.find(item => item.id === match?.params.id)
 
   useEffect(() => {
     let mounted = true
@@ -131,7 +130,7 @@ export function BookingsPage() {
         : path === '/bookings/history' ? <History calls={[...data.upcoming.filter(c => timing(c, now).ended), ...data.past]} />
         : placeholder && !brands ? <><PageHeader title={placeholder} /><ComingSoon /></>
         : availability ? <Availability now={now} calls={upcoming} error={saveError} savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
-        : !data.setupComplete && !brands ? <FirstVisit sample={pending[0]} />
+        : !data.setupComplete && !brands && !active && !bulk ? <FirstVisit sample={pending[0]} />
         : <Calls brands={brands} data={{ ...data, pending, upcoming }} now={now} enter={enter} bulk={bulk} cancel={call => setConfirming(call ?? 'all')} active={active} decline={decline} busy={busy} accept={respond} />}
       {active && <RequestOverlay now={now} key={location.pathname} request={active} decline={decline} busy={busy}
         close={() => navigate(location.state?.returnTo || '/bookings', { replace: true })}

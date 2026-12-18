@@ -1,9 +1,10 @@
+import { signedIn } from './helpers/session.mjs'
 import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1024 } })
   page.setDefaultTimeout(5000)
   const button = name => page.getByRole('button', { name, exact: true })
   const stored = () => page.evaluate(() => {

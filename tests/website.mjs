@@ -1,10 +1,11 @@
+import { signedIn } from './helpers/session.mjs'
 import { chromium, expect } from '@playwright/test'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 const base = process.env.BASE_URL || 'http://localhost:5173'
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1160 } })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1160 } })
   page.setDefaultTimeout(5000)
   const button = name => page.getByRole('button', { name, exact: true })
   await page.goto(base + '/website')

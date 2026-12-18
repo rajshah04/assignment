@@ -1,8 +1,9 @@
+import { signedIn } from './helpers/session.mjs'
 import { checkWidths } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1024 } })
   page.setDefaultTimeout(6000)
   const base = process.env.BASE_URL || 'http://localhost:5173'
   const go = async path => {
@@ -77,7 +78,7 @@ try {
   await page.getByText('Joined · Demo call').waitFor()
   await go('/bookings?now=16:30&call=16:00')
   await expect(page.locator('.bk-upcoming')).not.toContainText('Kabir')
-  await page.evaluate(() => localStorage.clear())
+  await page.evaluate(() => localStorage.removeItem('bookings.aanya'))
   await go('/bookings/availability?now=real')
   await page.getByRole('checkbox', { name: 'Saturday' }).uncheck()
   await button('Save availability').click()

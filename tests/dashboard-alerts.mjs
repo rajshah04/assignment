@@ -1,3 +1,4 @@
+import { signedIn } from './helpers/session.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
@@ -6,7 +7,7 @@ const reminder = 'Starts in 10 min'
 const live = 'Kabir is waiting — your call has started'
 
 async function fresh(time = '11:51') {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1024 } })
   page.setDefaultTimeout(6000)
   await page.clock.setFixedTime(new Date('2026-12-31T' + time + ':00+05:30'))
   return page

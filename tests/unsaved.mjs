@@ -1,9 +1,10 @@
+import { signedIn } from './helpers/session.mjs'
 import { checkWidths, checkBookingLink } from './responsive.mjs'
 import { chromium, expect } from '@playwright/test'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } })
+  const page = await browser.newPage({ storageState: signedIn, viewport: { width: 1440, height: 1024 } })
   page.setDefaultTimeout(5000)
   const base = process.env.BASE_URL || 'http://localhost:5173'
   const dialog = page.getByRole('dialog')

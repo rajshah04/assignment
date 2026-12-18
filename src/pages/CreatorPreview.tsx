@@ -1,7 +1,6 @@
-import { demoCreator, identity, type Session } from '../services/auth'
+import { identity, type Session } from '../services/auth'
 import { useRef } from 'react'
 import hero from '../assets/preview/hero.png'
-import avatar from '../assets/preview/avatar.jpg'
 
 const icons = {
   image: 'M3 4.5h18v15H3z M3 16l6-6 9.5 9.5 M14 15l3-3 4 4 M15 8h.5v.5H15z',
@@ -22,15 +21,15 @@ export function Icon({ name }: { name: keyof typeof icons }) {
   )
 }
 
-function CreatorCard({ profile }: { profile: Session | null }) {
-  const name = profile ? identity(profile).name : 'Maya Chen'
+function CreatorCard({ profile }: { profile: Session }) {
+  const name = identity(profile).name
   return (
     <div className="creator-column">
       <section className="creator-card">
         <img className="creator-hero" alt="" src={hero} />
-        {profile && !profile.photo
+        {!profile.photo
           ? <span className="creator-avatar">{identity(profile).initials}</span>
-          : <img className="creator-avatar" alt="" src={profile?.photo || avatar} />}
+          : <img className="creator-avatar" alt="" src={profile.photo} />}
         <h3 className="text-type-25"><span title={name}>{name}</span> <Icon name="tick" /></h3>
         <p className="text-type-26">Yoga teacher &amp; wellness coach · slow living advocate. Sharing what’s helping me build a life that feels good, one mindful step at a time <strong>see more</strong></p>
         <div className="creator-actions text-type-24">
@@ -105,8 +104,8 @@ function Offers() {
   )
 }
 
-export function CreatorPreview({ profile, font }: { profile: Session | null; font: string }) {
-  const website = 'creators.app/' + (profile ?? demoCreator).username
+export function CreatorPreview({ profile, font }: { profile: Session; font: string }) {
+  const website = 'creators.app/' + profile.username
   const viewport = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   function scroll() {

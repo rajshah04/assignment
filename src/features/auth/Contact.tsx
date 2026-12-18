@@ -25,7 +25,7 @@ export function Contact({ phone = false }: { phone?: boolean }) {
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(phone ? phoneSchema : emailSchema),
     mode: 'onBlur',
-    defaultValues: { contact: localStorage.getItem(phone ? 'auth.phone' : 'auth.email') || '' },
+    defaultValues: { contact: sessionStorage.getItem(phone ? 'auth.phone' : 'auth.email') || '' },
   })
   const { field } = useController({ control, name: 'contact' })
   const contact = field.value
