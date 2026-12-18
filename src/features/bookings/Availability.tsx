@@ -1,3 +1,4 @@
+import type { Call } from '../../services/bookings'
 import { useEffect, useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate } from 'react-router-dom'
 import { Modal, Tabs } from '../../components/ui/BookingControls'
@@ -32,8 +33,8 @@ export function Pricing() {
   </div>
 }
 
-export function Availability({ savedSchedule, save, busy, saved, error }: {
-  savedSchedule: Schedule; save: (value: Schedule) => void; busy: boolean; saved: boolean; error?: string
+export function Availability({ now, calls, savedSchedule, save, busy, saved, error }: {
+  now: number; calls: Call[]; savedSchedule: Schedule; save: (value: Schedule) => void; busy: boolean; saved: boolean; error?: string
 }) {
   const { search } = useLocation()
   const [draftSchedule, setDraft] = useState(() => structuredClone(savedSchedule))
@@ -105,7 +106,7 @@ export function Availability({ savedSchedule, save, busy, saved, error }: {
         <button disabled={busy} onClick={blocker.reset}>{pricing ? 'Stay on Availability' : 'Keep editing'}</button>
       </div>
     </Modal>}
-    {calendar && !pendingDestination && <Calendar blocks={blocks} close={() => setCalendar(false)} add={item => {
+    {calendar && !pendingDestination && <Calendar now={now} calls={calls} blocks={blocks} close={() => setCalendar(false)} add={item => {
       change({ blocks: [...blocks, item].sort((a,b) => a.start.localeCompare(b.start)) })
       setCalendar(false)
     }} />}

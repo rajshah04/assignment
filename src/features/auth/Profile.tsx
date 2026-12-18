@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { Button, ErrorText, TextField } from '../../components/ui/Controls'
-import { readProfile, saveProfile, taken, type ProfileData } from '../../services/auth'
+import { readSession, saveProfile, taken, type ProfileData } from '../../services/auth'
 import { CropPhoto } from './CropPhoto'
 
 const invalidFile = 'Invalid file. Please use a PNG or JPG under 5MB.'
@@ -10,17 +10,17 @@ const required = 'A profile photo is required'
 
 export function Profile() {
   const navigate = useNavigate()
-  const [initial] = useState(() => readProfile('profile') || readProfile('session'))
+  const [initial] = useState(readSession)
   const [photo, setPhoto] = useState(initial?.photo || '')
   const [file, setFile] = useState<{ name: string; url: string }>()
   useEffect(() => () => { if (file) URL.revokeObjectURL(file.url) }, [file])
   const [error, setError] = useState('')
   const { register, control, setValue, handleSubmit, formState: { isSubmitting } } =
     useForm<Omit<ProfileData, 'photo'>>({
-      defaultValues: initial || { firstName: '', lastName: '', username: '' },
+      defaultValues: { firstName: initial?.firstName ?? '', lastName: initial?.lastName ?? '', username: initial?.username ?? '' },
     })
   const [firstName, lastName, username] = useWatch({ control, name: ['firstName', 'lastName', 'username'] })
-  const unavailable = taken.includes(username)
+  const unavailable = taken.includes(username) && username !== initial?.username
   const valid = firstName.trim() && lastName.trim() && username && !unavailable
 
   async function selectFile(next?: File) {

@@ -1,3 +1,4 @@
+import { demoCreator, identity, type Session } from '../services/auth'
 import { useRef } from 'react'
 import hero from '../assets/preview/hero.png'
 import avatar from '../assets/preview/avatar.jpg'
@@ -21,13 +22,16 @@ export function Icon({ name }: { name: keyof typeof icons }) {
   )
 }
 
-function CreatorCard() {
+function CreatorCard({ profile }: { profile: Session | null }) {
+  const name = profile ? identity(profile).name : 'Maya Chen'
   return (
     <div className="creator-column">
       <section className="creator-card">
         <img className="creator-hero" alt="" src={hero} />
-        <img className="creator-avatar" alt="" src={avatar} />
-        <h3 className="text-type-25">Maya Chen <Icon name="tick" /></h3>
+        {profile && !profile.photo
+          ? <span className="creator-avatar">{identity(profile).initials}</span>
+          : <img className="creator-avatar" alt="" src={profile?.photo || avatar} />}
+        <h3 className="text-type-25"><span title={name}>{name}</span> <Icon name="tick" /></h3>
         <p className="text-type-26">Yoga teacher &amp; wellness coach · slow living advocate. Sharing what’s helping me build a life that feels good, one mindful step at a time <strong>see more</strong></p>
         <div className="creator-actions text-type-24">
           <span className="accent">Send Enquiry</span><span>Connect <Icon name="down" /></span>
@@ -101,7 +105,8 @@ function Offers() {
   )
 }
 
-export function CreatorPreview({ username, font }: { username: string; font: string }) {
+export function CreatorPreview({ profile, font }: { profile: Session | null; font: string }) {
+  const website = 'creators.app/' + (profile ?? demoCreator).username
   const viewport = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   function scroll() {
@@ -121,7 +126,7 @@ export function CreatorPreview({ username, font }: { username: string; font: str
   return (
     <section className="browser" aria-label="Website preview">
       <div className="browser-bar">
-        <i /><i /><i /><span className="text-type-5">creators.app/{username}</span>
+        <i /><i /><i /><span className="text-type-5" title={website}>{website}</span>
       </div>
       <div className="preview-window">
         <div className="preview-scroll" ref={viewport} onScroll={scroll} tabIndex={0}
@@ -130,7 +135,7 @@ export function CreatorPreview({ username, font }: { username: string; font: str
             <span>Home</span><span>Exclusive</span>
             <span>Log In</span><span className="accent">Join</span><span><Icon name="plane" /></span>
           </div>
-          <div className="preview-columns"><CreatorCard /><Feed /><Offers /></div>
+          <div className="preview-columns"><CreatorCard profile={profile} /><Feed /><Offers /></div>
         </div>
         <div className="preview-track" aria-hidden
           onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); seek(e.clientY) }}

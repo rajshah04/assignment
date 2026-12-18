@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Modal } from '../../components/ui/BookingControls'
-import { bookedCalls, calendarToday, type Block } from '../../services/schedule'
+import { calendar, dateOf } from '../../services/clock'
+import type { Call } from '../../services/bookings'
+import type { Block } from '../../services/schedule'
 import { Icon } from './Dashboard'
 
 const date = (iso: string) => new Date(iso + 'T00:00:00Z')
@@ -27,14 +29,15 @@ export function Unavailable({ blocks, remove, open }: { blocks: Block[]; remove:
   </section>
 }
 
-export function Calendar({ blocks, close, add }: { blocks: Block[]; close: () => void; add: (item: Block) => void }) {
+export function Calendar({ now, calls, blocks, close, add }: { now: number; calls: Call[]; blocks: Block[]; close: () => void; add: (item: Block) => void }) {
+  const calendarToday = dateOf(now)
   const [month, setMonth] = useState(calendarToday.slice(0,7) + '-01')
   const [start, setStart] = useState('')
   const [finish, setFinish] = useState('')
   const [privateNote, setNote] = useState('')
   const end = finish || start
   const count = (Date.parse(end) - Date.parse(start)) / 86400000 + 1
-  const conflicts = bookedCalls.filter(call => start <= call.date && call.date <= end)
+  const conflicts = calls.map(c => ({ ...c, date: dateOf(Date.parse(c.slot)), time: calendar(c.slot).start })).filter(call => start <= call.date && call.date <= end)
   const first = date(month)
   function shift(n: number) {
     return iso(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + n, 1)))
@@ -71,7 +74,7 @@ export function Calendar({ blocks, close, add }: { blocks: Block[]; close: () =>
       <label>Note for yourself (optional)<input value={privateNote} onChange={e => setNote(e.target.value)} /></label>
       {!!conflicts.length && <aside>
         <strong>⚠ {conflicts.length} booked {conflicts.length === 1 ? 'call falls' : 'calls fall'} on these days</strong>
-        {conflicts.map(call => <div key={call.date}><b>{call.name}</b>{short(call.date)} · {call.time} · {call.mode}</div>)}
+        {conflicts.map(call => <div key={call.id}><b>{call.name}</b>{short(call.date)} · {call.time} · {call.mode}</div>)}
         These calls stay booked. If you can’t make one, cancel it from Upcoming — they’ll get your booking link to pick another time.
       </aside>}
       <footer><button className="bk-btn" onClick={close}>Cancel</button>

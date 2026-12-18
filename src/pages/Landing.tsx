@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
-import { readProfile } from '../services/auth'
+import { readSession } from '../services/auth'
 
 export function Landing() {
   const { pathname } = useLocation()
   if (pathname.startsWith('/dashboard') || pathname === '/website' || pathname.startsWith('/bookings')) return null
-  const session = readProfile('session')
+  const session = readSession()
   return (
     <main className="landing font-inter text-type-7">
       <header className="flex items-center justify-between bg-paint-f5f5f5 px-space-24 py-space-16">
@@ -15,7 +15,7 @@ export function Landing() {
         <div className="landing-actions flex items-center justify-end">
           {session ? <>
             {session.photo && <img className="size-space-32 rounded-full" src={session.photo} alt="" />}
-            <span>{session.firstName} {session.lastName}</span>
+            <span className="truncate" title={[session.firstName, session.lastName].join(" ")}>{session.firstName} {session.lastName}</span>
             <Link to="/bookings">Bookings</Link>
             <button onClick={() => { localStorage.removeItem('auth.session'); location.assign('/') }}>Log Out</button>
           </> : <>

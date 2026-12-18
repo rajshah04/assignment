@@ -7,6 +7,7 @@ import { Deadline } from './Calls'
 import { Icon } from './Dashboard'
 
 type Props = {
+  now: number
   request: FanRequest
   decline: boolean
   close: () => void
@@ -15,7 +16,7 @@ type Props = {
   respond: (request: FanRequest, details?: Decline) => void
 }
 
-export function RequestOverlay({ request, decline, close, openDecline, busy, respond }: Props) {
+export function RequestOverlay({ now, request, decline, close, openDecline, busy, respond }: Props) {
   const [reason, setReason] = useState(reasons[0])
   const [message, setMessage] = useState('')
   const [shareLink, setShareLink] = useState(true)
@@ -31,7 +32,7 @@ export function RequestOverlay({ request, decline, close, openDecline, busy, res
         <span className="bk-avatar">{name[0]}</span>
         <div><h2 id="bk-title">{request.name}</h2>
           <p>{request.handle} · Fan since {request.since}</p>
-          <div className="bk-tags"><StatusBadge>{request.history}</StatusBadge><Deadline request={request} /></div>
+          <div className="bk-tags"><StatusBadge>{request.history}</StatusBadge><Deadline now={now} request={request} /></div>
         </div>
       </header>
       <section>
@@ -46,7 +47,7 @@ export function RequestOverlay({ request, decline, close, openDecline, busy, res
             <small>Held safely until you accept. Refunded to {name} automatically if you decline.</small>
           </div></div>
       </section>
-      <blockquote><strong>Message from {name}</strong>“{request.message}{request.extra && ' ' + request.extra}”</blockquote>
+      <blockquote><strong>Message from {name}</strong>“{request.message}”</blockquote>
       <footer>
         <button className="bk-btn danger" disabled={busy} onClick={openDecline}>Decline</button>
         <Button className="bk-btn dark" loading={busy} onClick={() => respond(request)}>Accept</Button>
@@ -58,7 +59,7 @@ export function RequestOverlay({ request, decline, close, openDecline, busy, res
     <Modal {...options}>
       <form onSubmit={e => { e.preventDefault(); respond(request, { reason, message, shareLink }) }}>
         <header><h2 id="bk-title">Decline {name}’s request?</h2>
-          <p>{date} · {request.time.split(' – ')[0]} {request.time.slice(-2)} · {request.mode} · {request.minutes} min · {amount}</p>
+          <p>{date} · {calendar(request.slot).start} · {request.mode} · {request.minutes} min · {amount}</p>
         </header>
         <fieldset>
           <legend>Reason</legend>

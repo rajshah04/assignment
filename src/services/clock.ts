@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Call } from './bookings'
 
 export const minute = 60000
-const day = 1440 * minute
+export const day = 1440 * minute
 export const joinLead = 10
 export const reminderLead = 10
 const zone = 'Asia/Kolkata'
@@ -11,13 +11,13 @@ const weekday = new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'sho
 const month = new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short' })
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' })
 
-export function firstSlot(now: number) {
-  const today = Date.parse(dateKey.format(now) + 'T16:00:00+05:30')
-  return now < today + 30 * minute ? today : today + day
-}
+export const dateOf = (time: number) => dateKey.format(time)
+export const midnight = (time: number) => Date.parse(dateOf(time) + 'T00:00:00+05:30')
+export const timeOf = (time: number) => clock.format(time)
 
-export function slotAt(anchor: number, days: number, hour: number) {
-  return new Date(anchor + days * day + (hour - 16) * 60 * minute).toISOString()
+export function firstSlot(now: number) {
+  const next = Math.ceil((now + 135 * minute) / (15 * minute)) * 15 * minute
+  return next > midnight(now) + 1410 * minute ? midnight(now) + day + 10 * 60 * minute : next
 }
 
 export function calendar(slot: string, now?: number) {
@@ -30,26 +30,31 @@ export function calendar(slot: string, now?: number) {
 }
 
 const clockKey = 'bookings.demoClock'
-const validTime = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/
-type DemoClock = { time: string; startedAt: number; revision: number }
+const validTime = /^(?:\d{4}-\d{2}-\d{2}T)?([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/
+function simulated(time: string, start: number) {
+  const value = time.includes('T') ? time : dateOf(start) + 'T' + time
+  const parsed = Date.parse(value + '+05:30')
+  return Number.isFinite(parsed) && dateOf(parsed) === value.slice(0, 10) ? parsed : NaN
+}
+type DemoClock = { fixed?: boolean; time: string; startedAt: number; revision: number }
 
 function readClock(): DemoClock | null {
   try {
     const clock = JSON.parse(sessionStorage.getItem(clockKey) ?? 'null')
     return clock && validTime.test(clock.time) && Number.isFinite(clock.startedAt) &&
-      Number.isInteger(clock.revision) ? clock : null
+      Number.isFinite(simulated(clock.time, clock.startedAt)) && Number.isInteger(clock.revision) ? clock : null
   } catch {
     return null
   }
 }
 
 // A missing query keeps the running clock within this tab. A new tab starts on real time.
-export function useClock(input: string | null, anchor?: number) {
+export function useClock(input: string | null, fixed: boolean) {
   const [tick, setTick] = useState(Date.now)
   const [demo, setDemo] = useState(readClock)
   if (input === 'real' && demo) setDemo(null)
-  if (input && validTime.test(input) && demo?.time !== input) {
-    setDemo({ time: input, startedAt: tick, revision: (demo?.revision ?? 0) + 1 })
+  if (input && validTime.test(input) && Number.isFinite(simulated(input, tick)) && (demo?.time !== input || !!demo.fixed !== fixed)) {
+    setDemo({ fixed, time: input, startedAt: tick, revision: (demo?.revision ?? 0) + 1 })
   }
   useEffect(() => {
     if (demo) sessionStorage.setItem(clockKey, JSON.stringify(demo))
@@ -60,11 +65,13 @@ export function useClock(input: string | null, anchor?: number) {
     return () => clearInterval(timer)
   }, [])
 
-  const delta = anchor && demo
-    ? Date.parse(dateKey.format(anchor) + 'T' + demo.time + '+05:30') - demo.startedAt
-    : 0
+  const delta = demo ? simulated(demo.time, demo.startedAt) - demo.startedAt : 0
+  const [mountedAt] = useState(Date.now)
+  const now = tick + delta
   return {
-    now: tick + delta,
+    now,
+    fixedCall: demo?.fixed ?? fixed,
+    seedTime: Math.max(midnight(now), demo ? Math.floor((mountedAt + delta) / minute) * minute : mountedAt),
     currentTime: () => Date.now() + delta,
     alertScope: demo ? demo.startedAt + '.' + demo.revision : undefined,
   }

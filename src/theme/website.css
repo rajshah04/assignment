@@ -166,6 +166,8 @@
   object-fit: cover;
   margin: -29px auto 0;
 }
+span.creator-avatar { display: grid; place-items: center; background: var(--color-active); color: var(--color-surface); }
+.creator-card h3 span { min-width: 0; max-width: 85%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .creator-card h3 { display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin-top: var(--space-3); }
 .creator-card svg { width: var(--space-9); }
 .creator-card p { margin: 9px 12px 6px; color: var(--color-secondary); line-height: 10px; }

@@ -40,8 +40,11 @@
 .bk-brand i { background: var(--night); width: 24px; height: 24px; border-radius: 6px; }
 .bk-nav-title { font: 600 12px/15px var(--family-manrope); color: var(--color-placeholder); text-transform: uppercase; margin: 24px 0 14px; }
 .bk-site-link, .bk-account { height: 56px; padding: 0 11px; border-radius: 12px; border: var(--line); background: var(--paper); }
-.bk-site-link b, .bk-account b { background: var(--paint-2b2b2b); color: var(--paper); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; flex: none; font: 600 12px var(--family-manrope); }
-.bk-site-link span { overflow: hidden; text-overflow: ellipsis; font: 500 13px var(--family-manrope); }
+.bk-sidebar :is(.bk-site-link, .bk-account) :is(b, img) { object-fit: cover; background: var(--paint-2b2b2b); color: var(--paper); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; flex: none; font: 600 12px var(--family-manrope); }
+.bk-site-link span, .bk-account [title] { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-account > div { min-width: 0; flex: 1; }
+.bk-account > span { flex: none; }
+.bk-site-link span { font: 500 13px var(--family-manrope); }
 .bk-sidebar .bk-icon { color: var(--color-secondary); width: 16px; height: 16px; }
 .bk-site-link svg, .bk-account span { margin-left: auto; }
 .bk-sidebar nav { margin-bottom: 24px; }
@@ -50,9 +53,10 @@
 .bk-sidebar nav section a[aria-current], .bk-sidebar nav a:hover { border: var(--line); background: var(--paper); }
 .bk-sidebar em { margin-left: auto; background: var(--paint-e5484d); color: var(--paper); font: 600 12px var(--family-manrope); border-radius: 50%; width: 18px; text-align: center; line-height: 18px; }
 .bk-sidebar .bk-account { margin-top: auto; height: 63px; gap: 12px; font-weight: 600; }
-.bk-account small { display: block; margin-top: 6px; font-size: 11px; font-weight: 400; color: var(--color-secondary); white-space: nowrap; overflow: hidden; width: 128px; }
+.bk-account small { display: block; margin-top: 6px; font-size: 11px; font-weight: 400; color: var(--color-secondary); }
 .bk-main { padding: 32px 40px 32px 34px; min-width: 0; }
 .bk-header, .bk-actions, .bk-row-actions, .bk-request-heading, .bk-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bk-header > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .bk-header h1 { font-size: 24px; line-height: 31px; font-weight: 600; }
 .bk-header p { margin-top: 6px; color: var(--color-secondary); }
 .dashboard .bk-btn {
@@ -153,7 +157,7 @@
 .bk-fan p { margin-top: 6px; color: var(--color-secondary); }
 .bk-cost { float: right; display: grid; justify-items: end; gap: 6px; }
 .bk-badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 20px; height: 22px; padding: 0 10px; font-size: 11px; font-weight: 500; color: var(--color-ink); background: var(--soft); }
-.bk-badge[data-tone=urgent] { background: var(--paint-fff4e5); color: var(--paint-b06810); }
+.bk-badge[data-tone=orange] { background: var(--paint-fff4e5); color: var(--paint-b06810); }
 .bk-badge svg { width: 10px; height: 10px; }
 .bk-when { clear: both; margin-top: 17px; color: var(--color-ink); font-weight: 500; }
 .bk-request > .bk-badge { display: flex; width: fit-content; margin-top: 8px; padding-inline: 9px; border-radius: 6px; }

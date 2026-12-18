@@ -1,8 +1,9 @@
+import { creator } from '../../services/auth'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Controls'
 import { Modal } from '../../components/ui/BookingControls'
-import { creator, firstName, type Call } from '../../services/bookings'
+import { firstName, type Call } from '../../services/bookings'
 import { minute, timing } from '../../services/clock'
 import { Icon } from './Dashboard'
 
@@ -14,10 +15,10 @@ export function NotificationHost({ calls, now, enter, lobbyId, alertScope }: { a
     const { phase, live, mins } = timing(call, now)
     if (!phase || call.joined || (!live && call.id === lobbyId)) continue
     const storage = alertScope ? sessionStorage : localStorage
-    const key = ['alert', creator().username, call.id, call.slot, phase].join('.')
+    const key = ['alert', creator().username, call.id, phase].join('.')
     const alertKey = alertScope ? alertScope + '.' + key : key
     if (Number(storage.getItem(alertKey)) > now) continue
-    function hide(until = Infinity) {
+    function hide(until = now + (call.minutes + Math.max(0, mins)) * minute) {
       storage.setItem(alertKey, String(until))
       refresh(n => n + 1)
     }

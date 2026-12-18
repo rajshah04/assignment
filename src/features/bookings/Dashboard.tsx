@@ -1,7 +1,9 @@
+import { creator, identity } from '../../services/auth'
 import { groups, navigation, activeRoute } from './navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { creator, sidebarAccount, sample, price } from '../../services/bookings'
+import { calendar } from '../../services/clock'
+import { type FanRequest, price } from '../../services/bookings'
 
 const paths = {
   price: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 5v2m0 10v2m4-12h-6a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H8',
@@ -35,6 +37,9 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 
 export function Dashboard({ children, variant, notifications }: { notifications?: ReactNode; children: ReactNode; variant: string }) {
   const user = creator()
+  const { name, contact, initials } = identity(user)
+  const website = 'creators.app/' + user.username
+  const avatar = user.photo ? <img src={user.photo} alt="" /> : <b>{initials}</b>
   const { pathname } = useLocation()
   const active = activeRoute(pathname)
   return (
@@ -52,7 +57,7 @@ export function Dashboard({ children, variant, notifications }: { notifications?
         </details>
         <div className="bk-nav-title">Your website</div>
         <Link className="bk-site-link" to="/website">
-          <b>{user.firstName[0]}{user.lastName[0]}</b><span>creators.app/{user.username}</span><Icon name="right" />
+          {avatar}<span title={website}>{website}</span><Icon name="right" />
         </Link>
         <nav>{groups.map(([name, links]) =>
           <section key={name}>
@@ -63,8 +68,9 @@ export function Dashboard({ children, variant, notifications }: { notifications?
                 aria-label={label} to={path}>{content}</Link>
             })}
           </section>)}</nav>
-        <Link to="/dashboard/account" aria-current={active === '/dashboard/account' ? 'page' : undefined} className="bk-account font-manrope"><b>KD</b>
-          <div>{sidebarAccount.name}<small>{sidebarAccount.email}</small></div>
+        <Link to="/dashboard/account" aria-current={active === '/dashboard/account' ? 'page' : undefined} className="bk-account font-manrope">
+          {avatar}
+          <div><div title={name}>{name}</div><small title={contact}>{contact}</small></div>
           <span><Icon name="up" /><Icon name="down" /></span>
         </Link>
       </aside>
@@ -96,9 +102,10 @@ export function Overview({ now }: { now: number }) {
   }, [])
 
   const hour = Number(new Date(now).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }))
+  const user = creator()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   return <div className="bk-overview">
-    <PageHeader title={greeting + ', ' + creator().firstName} description="Here’s what’s happening with your page today." />
+    <PageHeader title={greeting + ', ' + (user.firstName || identity(user).name)} description="Here’s what’s happening with your page today." />
     {loading ? <div className="bk-skeleton" role="status" aria-label="Loading dashboard">
       {Array.from({ length: 6 }, (_, i) => <section key={i} aria-hidden>
         {Array.from({ length: i < 4 ? 2 : 6 }, (_, j) => <i key={j} />)}
@@ -107,7 +114,7 @@ export function Overview({ now }: { now: number }) {
   </div>
 }
 
-export function FirstVisit() {
+export function FirstVisit({ sample }: { sample?: FanRequest }) {
   return <>
     <PageHeader description="Get booked for 1:1 calls by fans and brands." />
     <section className="bk-hero">
@@ -117,9 +124,9 @@ export function FirstVisit() {
       <Link to="/bookings/availability" className="bk-btn">Set up bookings <Icon name="arrow" /></Link>
       <small>Takes about 3 minutes. Nothing goes live until you share your link.</small>
       <div className="bk-orbits" aria-hidden="true">
-        <div className="bk-sample"><div><b>P</b><span>{sample.fan}<small>{sample.description}</small></span>{price(sample.amount)}</div>
-          <div><span>Decline</span><span>Accept</span></div></div>
-        <div className="bk-brand-call"><Icon name="shake" />{sample.brand} wants a collab call</div>
+        {sample && <div className="bk-sample"><div><b>{sample.name[0]}</b><span>{sample.name}<small>{sample.mode} · {sample.minutes} min · {calendar(sample.slot).day} {calendar(sample.slot).start}</small></span>{price(sample.amount)}</div>
+          <div><span>Decline</span><span>Accept</span></div></div>}
+        <div className="bk-brand-call"><Icon name="shake" />Nike wants a collab call</div>
       </div>
     </section>
     <section className="bk-steps">

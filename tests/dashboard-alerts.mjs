@@ -13,6 +13,7 @@ async function fresh(time = '11:51') {
 }
 
 async function visit(page, path, text) {
+  path += '&call=16:00'
   await page.goto(base + path)
   await expect(page).toHaveURL(base + path)
   const banner = page.getByRole('alert')
@@ -64,7 +65,7 @@ try {
 
   // Dismiss a real notification to populate the exact legacy localStorage key.
   const stale = await fresh('15:50')
-  await stale.goto(base + '/dashboard')
+  await stale.goto(base + '/dashboard?call=16:00')
   await stale.getByRole('button', { name: 'Close notification' }).click()
   expect(await stale.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('.reminder')))).toBe(true)
   await visit(stale, '/dashboard?now=15:50', reminder)

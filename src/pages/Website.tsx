@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { finishSession, readProfile } from '../services/auth'
+import { demoCreator, finishSession, readSession } from '../services/auth'
 import { CreatorPreview, Icon } from './CreatorPreview'
 import '../theme/website.css'
 
 const destination = '/bookings'
 const fonts = ['Geist', 'Figtree', 'DM Sans', 'Urbanist']
 const colors = ['Purple', 'Charcoal', 'Orange', 'Red']
-const example = { firstName: 'Aanya', lastName: 'Kapoor', username: 'aanya', photo: '' }
 const benefits = [
   ['image', 'Post exclusive content for your subscribers'],
   ['card', 'Sell memberships & one-off unlocks'],
@@ -16,13 +15,13 @@ const benefits = [
 
 export function Website() {
   const navigate = useNavigate()
-  const [profile] = useState(() => readProfile('profile') || readProfile('session'))
+  const [profile] = useState(readSession)
   const saved = profile?.website
   const [font, setFont] = useState(saved && fonts.includes(saved.font) ? saved.font : fonts[0])
   const [theme, setTheme] = useState(saved && colors.includes(saved.theme) ? saved.theme : colors[0])
 
   function finish() {
-    finishSession({ ...(profile || example), website: { theme, font } })
+    finishSession({ ...(profile ?? demoCreator), website: { theme, font } })
     navigate(destination, { replace: true })
   }
 
@@ -33,7 +32,7 @@ export function Website() {
         <p className="text-type-22 text-secondary">Preview and customize the look — you can always change this later.</p>
       </header>
       <div className="builder">
-        <CreatorPreview username={(profile || example).username} font={font} />
+        <CreatorPreview profile={profile} font={font} />
         <aside className="settings">
           <section className="appearance">
             <h2 className="text-type-39">Make it yours</h2>

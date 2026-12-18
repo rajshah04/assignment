@@ -1,12 +1,13 @@
+import { creator } from '../services/auth'
 import { navigation } from '../features/bookings/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { Toast } from '../components/ui/BookingControls'
 import { Dashboard, FirstVisit, PageHeader, Overview, ComingSoon } from '../features/bookings/Dashboard'
-import { Calls } from '../features/bookings/Calls'
+import { Calls, History } from '../features/bookings/Calls'
 import { Availability, Pricing } from '../features/bookings/Availability'
 import { RequestOverlay } from '../features/bookings/RequestOverlay'
-import { bookingService, creator, firstName, price, type Call, type Bookings, type Decline, type FanRequest, type Refund } from '../services/bookings'
+import { bookingService, firstName, price, type Call, type Bookings, type Decline, type FanRequest, type Refund } from '../services/bookings'
 import { useClock, timing } from '../services/clock'
 import { NotificationHost, CancelCalls, Lobby } from '../features/bookings/CallAlerts'
 import '../theme/bookings.css'
@@ -25,13 +26,14 @@ export function BookingsPage() {
   const availability = !!useMatch('/bookings/availability')
   const pricing = !!useMatch('/bookings/pricing')
   const path = location.pathname.replace(/\/$/, '')
-  const placeholder = path === '/bookings/history' ? 'Past calls' : path === '/dashboard/account' ? 'Account'
+  const placeholder = path === '/dashboard/account' ? 'Account'
     : navigation.find(([icon,, route]) => icon !== 'home' && icon !== 'calendar' && route === path)?.[1]
   const decline = match?.params['*'] === 'decline'
   const username = creator().username
-  const service = useMemo(() => bookingService(username), [username])
   const [data, setData] = useState<Bookings>()
-  const { now, currentTime, alertScope } = useClock(new URLSearchParams(location.search).get('now'), data?.anchor)
+  const params = new URLSearchParams(location.search)
+  const { now, currentTime, alertScope, seedTime, fixedCall: fixed } = useClock(params.get('now'), params.get('call') === '16:00')
+  const service = useMemo(() => bookingService(username, seedTime, fixed), [username, seedTime, fixed])
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState<string>()
   const [notice, setNotice] = useState<Notice>()
@@ -42,7 +44,10 @@ export function BookingsPage() {
       return () => clearTimeout(timer)
     }
   }, [notice, availability, dismiss])
-  const current = data?.pending.find(item => item.id === match?.params.id)
+  const pending = (data?.pending.filter(r => r.deadline > now) ?? []).map((r, _, list) => ({
+    ...r, competing: list.filter(other => other.slot === r.slot).length - 1,
+  }))
+  const current = pending.find(item => item.id === match?.params.id)
   const active = data?.setupComplete ? current : undefined
 
   useEffect(() => {
@@ -79,11 +84,11 @@ export function BookingsPage() {
   }
 
   function respond(request: FanRequest, details?: Decline) {
-    void run(() => service.respond(request.id, details), saved => {
+    void run(() => service.respond(request.id, currentTime, details), saved => {
       navigate('/bookings', { replace: true })
       setNotice(details ? {
         text: 'Request declined · ' + firstName(request) + ' is refunded ' + price(request.amount),
-        refund: saved.refunds.at(-1),
+        refund: saved.refunds.find(r => r.request.id === request.id),
       } : { text: 'Request accepted' })
     })
   }
@@ -122,11 +127,12 @@ export function BookingsPage() {
         : !data ? <p role="status">Loading bookings…</p>
         : lobby ? <Lobby call={upcoming.find(call => call.id === lobby.params.id)} now={now} enter={enter} />
         : pricing ? <Pricing />
+        : path === '/bookings/history' ? <History calls={[...data.upcoming.filter(c => timing(c, now).ended), ...data.past]} />
         : placeholder ? <><PageHeader title={placeholder} /><ComingSoon /></>
-        : availability ? <Availability error={saveError} savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
-        : !data.setupComplete ? <FirstVisit />
-        : <Calls data={{ ...data, upcoming }} now={now} enter={enter} bulk={bulk} cancel={call => setConfirming(call ?? 'all')} active={active} decline={decline} busy={busy} accept={respond} />}
-      {active && <RequestOverlay key={location.pathname} request={active} decline={decline} busy={busy}
+        : availability ? <Availability now={now} calls={upcoming} error={saveError} savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
+        : !data.setupComplete ? <FirstVisit sample={pending[0]} />
+        : <Calls data={{ ...data, pending, upcoming }} now={now} enter={enter} bulk={bulk} cancel={call => setConfirming(call ?? 'all')} active={active} decline={decline} busy={busy} accept={respond} />}
+      {active && <RequestOverlay now={now} key={location.pathname} request={active} decline={decline} busy={busy}
         close={() => navigate(location.state?.returnTo || '/bookings', { replace: true })}
         openDecline={() => navigate(location.pathname + '/decline', { replace: true, state: { returnTo: location.pathname } })}
         respond={respond} />}

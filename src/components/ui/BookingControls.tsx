@@ -48,7 +48,7 @@ export function Toast({ children, onDismiss, onUndo, success, busy, duration = t
   )
 }
 
-export function StatusBadge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'urgent' }) {
+export function StatusBadge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'orange' }) {
   return <span className="bk-badge" data-tone={tone}>{children}</span>
 }
 

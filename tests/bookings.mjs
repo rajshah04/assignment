@@ -26,7 +26,7 @@ try {
   await page.getByText('Availability saved', { exact: false }).waitFor()
   await page.locator('.bk-back').click()
   const rows = page.locator('.bk-request')
-  await expect(rows).toHaveCount(2)
+  await expect(rows).toHaveCount(6)
   await capture(1)
   await rows.first().getByText('View details').click()
   await expect(page).toHaveURL(/requests\/priya$/)
@@ -40,17 +40,16 @@ try {
   await dialog.getByRole('textbox').fill('Sorry, I am travelling.')
   await button('Decline request').click()
   await expect(page.getByRole('status')).toContainText('Request declined · Priya is refunded ₹1,500')
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText('Rohan')
-  expect((await stored()).refunds[0]).toMatchObject({
-    request: { id: 'priya', payment: 'refunded', amount: 1500 },
+  await expect(rows).toHaveCount(5)
+  await expect(rows.first()).toContainText('Rohan')
+  expect((await stored()).actions.priya).toMatchObject({
+    state: 'declined', payment: 'refunded',
     details: { shareLink: false, message: 'Sorry, I am travelling.' },
   })
   await capture(32)
   await button('Undo').click()
-  await expect(rows).toHaveCount(2)
-  expect((await stored()).pending[0].payment).toBe('held')
-  expect((await stored()).refunds).toHaveLength(0)
+  await expect(rows).toHaveCount(6)
+  expect((await stored()).actions).toEqual({})
   await page.reload()
   await expect(rows.first()).toContainText('Priya')
   await rows.first().getByText('Decline').click()
@@ -59,12 +58,12 @@ try {
   await page.evaluate(() => {
     const key = Object.keys(localStorage).find(k => k.startsWith('bookings.'))
     const data = JSON.parse(localStorage[key])
-    data.upcoming.push({ ...data.refunds[0].request, id: 'other' })
+    data.actions.tara = { state: 'accepted' }
     localStorage[key] = JSON.stringify(data)
   })
   await button('Undo').click()
   await expect(page.getByRole('status')).toContainText('slot is no longer free')
-  await expect(rows).toHaveCount(1)
+  await expect(rows).toHaveCount(4)
 } finally {
   await browser.close()
 }

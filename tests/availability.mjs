@@ -16,7 +16,7 @@ try {
     await page.screenshot({ path: 'test-results/C' + id + '.png' })
     await checkWidths(page, 'C' + id)
   }
-  await page.goto((process.env.BASE_URL || 'http://localhost:5173') + '/bookings/availability')
+  await page.goto((process.env.BASE_URL || 'http://localhost:5173') + '/bookings/availability?now=2026-10-13T10:00')
   await expect(save).toBeDisabled()
   await capture(5)
   await button('Add hours for Monday').click()
@@ -63,7 +63,8 @@ try {
   await expect(toast).toBeVisible()
   const changed = await stored()
   expect(changed.savedSchedule.zone).toBe('UTC')
-  expect(changed.upcoming).toEqual(saved.upcoming)
+  expect(changed.actions).toEqual(saved.actions)
+  expect(changed.upcoming).toBeUndefined()
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await button('10:00 AM – 6:00 PM').click()

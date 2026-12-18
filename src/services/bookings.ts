@@ -1,21 +1,16 @@
 import { seedSchedule, type Schedule } from './schedule'
-import { timing, firstSlot, slotAt } from './clock'
-import { readProfile } from './auth'
+import { timing, midnight } from './clock'
+import { generate } from './rolling'
 
 export const toastDuration = 10000
 export const reasons = ['I’m not available then', 'Not something I offer', 'Fully booked this week', 'Other']
 export const metrics = ['Total live streams', 'Total video calls', 'Total audio calls', 'Total bookings']
-export const sidebarAccount = { name: 'Karina Dang', email: 'karinadang.design@gmail.com' }
-export const bookingLink = 'creator.link/aisha'
 
 // Fixed reporting snapshot from the dashboard reference, separate from the live list.
 export const report = {
-  total: '1,000', weeklyChange: '+12', pending: '03', breakdown: '2 from fans · 2 from brands',
-  upcoming: '05', earned: 24300, monthlyChange: '+18%',
+  total: '1,000', weeklyChange: '+12', earned: 24300, monthlyChange: '+18%',
   brands: ['Zomato', 'Lenskart'],
 }
-export const sample = { fan: 'Priya Sharma', description: 'Video · 30 min · Thu 4:00 PM', amount: 1500, brand: 'Nike' }
-
 
 export type Call = {
   joined?: boolean
@@ -33,7 +28,7 @@ export type FanRequest = Call & {
   since: string
   history: string
   message: string
-  extra: string
+  requestedAt: number
   competing: number
   deadline: number
   payment: 'held' | 'refunded' | 'paid'
@@ -42,7 +37,7 @@ export type FanRequest = Call & {
 export type Decline = { reason: string; message: string; shareLink: boolean }
 export type Refund = { request: FanRequest; details: Decline; refundedAt: number }
 export type Bookings = {
-  anchor: number
+  past: Call[]
   setupComplete: boolean
   savedSchedule: Schedule
   pending: FanRequest[]
@@ -50,117 +45,112 @@ export type Bookings = {
   refunds: Refund[]
 }
 
-function seed(anchor: number): Bookings {
-  return {
-    anchor,
-    setupComplete: false,
-    savedSchedule: seedSchedule(),
-    pending: [
-      { id: 'priya', name: 'Priya Sharma', handle: '@priya.wellness', history: 'First-time booking',
-        since: 'Aug 2026', mode: 'Video', minutes: 30, amount: 1500,
-        time: '4:00 – 4:30 PM', slot: slotAt(anchor, 3, 16), deadline: 22, competing: 1,
-        message: 'Excited to chat about my wellness routine — first time booking!',
-        extra: 'I’d love tips on building a morning habit.', payment: 'held' },
-      { id: 'rohan', name: 'Rohan Mehta', handle: '@rohan.lifts', history: 'Booked 2 calls before',
-        since: 'Jul 2026', mode: 'Voice', minutes: 15, amount: 800,
-        time: '11:00 – 11:15 AM', slot: slotAt(anchor, 4, 11), deadline: 40, competing: 0,
-        message: 'Quick fitness Q&A, following up on your last reel.', extra: '', payment: 'held' },
-    ],
-    upcoming: [
-      { id: 'kabir', name: 'Kabir Singh', time: '4:00 – 4:30 PM',
-        mode: 'Video', minutes: 30, amount: 1500, slot: slotAt(anchor, 0, 16) },
-      { id: 'ananya', name: 'Ananya Rao', time: '6:00 – 6:15 PM',
-        mode: 'Voice', minutes: 15, amount: 800, slot: slotAt(anchor, 2, 18) },
-      { id: 'meera', name: 'Meera Iyer', time: '12:00 – 12:30 PM',
-        mode: 'Video', minutes: 30, amount: 1500, slot: slotAt(anchor, 5, 12) },
-    ],
-    refunds: [],
-  }
-}
-
-export function creator() {
-  const user = readProfile('session')
-  return user || { username: 'aanya', firstName: 'Aanya', lastName: 'Kapoor' }
-}
-
 export const price = (amount: number) => '₹' + amount.toLocaleString('en-IN')
 export const firstName = (call: Call) => call.name.split(' ')[0]
 
 const wait = () => new Promise<void>(resolve => setTimeout(resolve, 700))
 
-export function bookingService(username: string) {
+type Action = { state: 'accepted' | 'cancelled'; offset?: number } |
+  { state: 'declined'; payment: 'refunded'; details: Decline; refundedAt: number }
+type Stored = {
+  actions: Record<string, Action>
+  savedSchedule?: Schedule
+  setupComplete: boolean
+  hideExample?: boolean
+}
+
+export function bookingService(username: string, now: number, fixed: boolean) {
   const key = 'bookings.' + username
-  const initial = seed(firstSlot(Date.now()))
-  function read(): Bookings {
+  const defaults = seedSchedule(now)
+  const example = defaults.blocks[0]
+  const joined = new Set<string>()
+  function read(): Stored {
     const raw = localStorage.getItem(key)
-    if (!raw) return structuredClone(initial)
-    const data: Bookings & { enabled?: boolean[] } = JSON.parse(raw)
-    data.savedSchedule ??= seedSchedule(data.enabled)
-    if (!data.anchor) {
-      data.anchor = initial.anchor
-      const slots = [...initial.upcoming, ...initial.pending]
-      for (const call of [...data.upcoming, ...data.pending, ...data.refunds.map(item => item.request)]) {
-        const replacement = slots.find(item => item.id === call.id)
-        if (replacement) {
-          call.slot = replacement.slot
-          delete call.joined
-        }
-      }
-      localStorage.setItem(key, JSON.stringify(data))
+    if (!raw) return { actions: {}, setupComplete: false }
+    const old = JSON.parse(raw)
+    if (old.actions) return old
+    // Migrate old snapshots without retaining their generated calendar.
+    const { savedSchedule, setupComplete } = old
+    const actions: Stored['actions'] = {}
+    if (savedSchedule) savedSchedule.blocks = savedSchedule.blocks.filter((b: Schedule['blocks'][number]) =>
+      !(b.privateNote === 'Travelling' && b.start === '2026-10-15'))
+    for (const entry of old.refunds ?? []) actions[entry.request.id] = {
+      state: 'declined', payment: 'refunded', details: entry.details, refundedAt: entry.refundedAt,
     }
-    delete data.enabled
-    return data
+    for (const id of ['kabir','ananya','meera'])
+      if (!old.upcoming?.some((c: Call) => c.id === id)) actions[id] = { state: 'cancelled' }
+    for (const id of ['priya','rohan'])
+      if (old.upcoming?.some((c: Call) => c.id === id)) actions[id] = { state: 'accepted' }
+    const state = { actions, setupComplete, savedSchedule }
+    localStorage.setItem(key, JSON.stringify(state))
+    return state
   }
 
-  // Read after the simulated network delay so another tab can claim a slot.
-  async function update(change: (data: Bookings) => void) {
+  function materialize(state: Stored): Bookings {
+    const { actions, setupComplete } = state
+    const savedSchedule = structuredClone(state.savedSchedule ?? defaults)
+    if (state.savedSchedule && !state.hideExample && !savedSchedule.blocks.some(b => b.start <= example.end && b.end >= example.start))
+      savedSchedule.blocks.unshift(example)
+    const { upcoming, past, pending: requests } = generate(now, savedSchedule, fixed, actions)
+    const refunds: Refund[] = []
+    const pending: FanRequest[] = []
+    for (const request of requests) {
+      const action = actions[request.id]
+      if (!action) pending.push(request)
+      else if (action.state === 'accepted') {
+        request.payment = 'paid'
+        upcoming.push(request)
+      } else if (action.state === 'declined') refunds.push({ ...action, request: { ...request, payment: 'refunded' } })
+    }
+    const calls = upcoming.filter(c => actions[c.id]?.state !== 'cancelled').sort((a,b) => a.slot.localeCompare(b.slot))
+    for (const c of calls) c.joined = joined.has(c.id)
+    return { setupComplete, savedSchedule, pending, upcoming: calls, past, refunds }
+  }
+
+  async function update(change: (data: Bookings, state: Stored) => void) {
     await wait()
-    const data = read()
-    change(data)
-    localStorage.setItem(key, JSON.stringify(data))
-    return data
+    const state = read()
+    change(materialize(state), state)
+    localStorage.setItem(key, JSON.stringify(state))
+    return materialize(state)
   }
 
   return {
-    async load() { await wait(); return read() },
-    save: (schedule: Schedule) => update(data => {
-      data.savedSchedule = structuredClone(schedule)
-      data.setupComplete = true
+    async load() { await wait(); return materialize(read()) },
+    save: (schedule: Schedule) => update((_, state) => {
+      const blocks = schedule.blocks.filter(b => b.start !== example.start || b.end !== example.end || b.privateNote !== example.privateNote)
+      state.hideExample = blocks.length === schedule.blocks.length
+      state.savedSchedule = { ...schedule, blocks }
+      state.setupComplete = true
     }),
-    respond: (id: string, details?: Decline) => update(data => {
+    respond: (id: string, current: () => number, details?: Decline) => update((data, { actions }) => {
       const request = data.pending.find(item => item.id === id)
-      if (!request) throw new Error('This request has already been handled.')
-      if (details) {
-        data.refunds.push({ request: { ...request, payment: 'refunded' }, details, refundedAt: Date.now() })
-      } else {
-        if (data.upcoming.some(call => call.slot === request.slot)) throw new Error('This slot is already booked.')
-        const accepted: FanRequest = { ...request, payment: 'paid' }
-        data.upcoming.push(accepted)
-        data.upcoming.sort((a, b) => a.slot.localeCompare(b.slot))
+      if (!request || request.deadline <= current()) throw new Error('This request is no longer available.')
+      function refund(id: string, details: Decline) {
+        actions[id] = { state: 'declined', payment: 'refunded', details, refundedAt: Date.now() }
       }
-      data.pending = data.pending.filter(item => item.id !== id)
+      if (details) return refund(id, details)
+      if (data.upcoming.some(call => call.slot === request.slot)) throw new Error('This slot is already booked.')
+      actions[id] = { state: 'accepted', offset: Date.parse(request.slot) - midnight(now) }
+      for (const other of data.pending) if (other.id !== id && other.slot === request.slot)
+        refund(other.id, { reason: 'Slot filled', message: '', shareLink: false })
     }),
-    cancelUpcoming: (ids: string[], now: () => number) => update(data => {
-      const at = now()
-      const remaining = data.upcoming.filter(call => !ids.includes(call.id) || Date.parse(call.slot) <= at)
-      if (remaining.length === data.upcoming.length) throw new Error('This call is no longer upcoming.')
-      data.upcoming = remaining
+    cancelUpcoming: (ids: string[], current: () => number) => update((data, { actions }) => {
+      const calls = data.upcoming.filter(c => ids.includes(c.id) && Date.parse(c.slot) > current())
+      if (!calls.length) throw new Error('This call is no longer upcoming.')
+      for (const c of calls) actions[c.id] = { state: 'cancelled' }
     }),
-    join: (id: string, now: () => number) => update(data => {
+    join: (id: string, current: () => number) => update(data => {
       const call = data.upcoming.find(item => item.id === id)
-      if (!call || !timing(call, now()).live) throw new Error('This call is no longer live.')
-      call.joined = true
+      if (!call || !timing(call, current()).live) throw new Error('This call is no longer live.')
+      joined.add(id)
     }),
-    undo: (refund: Refund) => update(data => {
-      const { request } = refund
-      const index = data.refunds.findIndex(entry => entry.request.id === request.id && entry.refundedAt === refund.refundedAt)
-      if (index < 0) throw new Error('This refund has already been undone.')
-      if (data.upcoming.some(call => call.slot === request.slot)) {
+    undo: ({ request, refundedAt }: Refund) => update((data, { actions }) => {
+      const action = actions[request.id]
+      if (action?.state !== 'declined' || action.refundedAt !== refundedAt) throw new Error('This refund has already been undone.')
+      if (data.upcoming.some(call => call.slot === request.slot))
         throw new Error('This slot is no longer free. The request could not be restored.')
-      }
-      data.refunds.splice(index, 1)
-      data.pending.push({ ...request, payment: 'held' })
-      data.pending.sort((a, b) => a.deadline - b.deadline)
+      delete actions[request.id]
     }),
   }
 }
