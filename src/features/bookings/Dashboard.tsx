@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { creator, sidebarAccount, sample, price } from '../../services/bookings'
 
 const paths = {
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M4 7h16M4 17h16M12 2q-9 10 0 20 9-10 0-20',
+  shield: 'M4 3h16v8q0 7-8 10-8-3-8-10z',
   home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',
   calendar: 'M3 5h18v16H3zM3 10h18M8 2v5m8-5v5M7 14l2-1v5m3-4q4-3 4 0l-4 4h5',
   chat: 'M4 17a9 9 0 1 1 3 3l-5 2zM8 12h.2m4 0h.2m4 0h.2',
@@ -52,7 +54,7 @@ export function Dashboard({ children, variant, notifications }: { notifications?
               return icon === 'home' || icon === 'calendar'
                 ? <Link key={label} aria-current={icon === 'calendar' ? 'page' : undefined}
                     to={icon === 'home' ? '/dashboard' : '/bookings'}>{content}</Link>
-                : <div key={label}>{content}</div>
+                : <div key={label} data-item={icon}>{content}</div>
             })}
           </section>)}</nav>
         <div className="bk-account font-manrope"><b>KD</b>

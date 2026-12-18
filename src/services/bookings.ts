@@ -1,3 +1,4 @@
+import { seedSchedule, type Schedule } from './schedule'
 import { timing } from './clock'
 import { readProfile } from './auth'
 
@@ -15,15 +16,6 @@ export const report = {
 }
 export const sample = { fan: 'Priya Sharma', description: 'Video · 30 min · Thu 4:00 PM', amount: 1500, brand: 'Nike' }
 
-export const weeklyHours = [
-  ['Monday', '10:00 AM – 1:00 PM', '3:00 – 6:00 PM'],
-  ['Tuesday', '10:00 AM – 1:00 PM', '2:00 – 6:00 PM'],
-  ['Wednesday', '10:00 AM – 6:00 PM'],
-  ['Thursday', '11:00 AM – 1:00 PM', '2:00 – 6:00 PM'],
-  ['Friday', '10:00 AM – 4:00 PM'],
-  ['Saturday', '11:00 AM – 2:00 PM'],
-  ['Sunday', '10:00 AM – 1:00 PM'],
-]
 
 export type Call = {
   joined?: boolean
@@ -53,7 +45,7 @@ export type Decline = { reason: string; message: string; shareLink: boolean }
 export type Refund = { request: FanRequest; details: Decline; refundedAt: number }
 export type Bookings = {
   setupComplete: boolean
-  enabled: boolean[]
+  savedSchedule: Schedule
   pending: FanRequest[]
   upcoming: Call[]
   refunds: Refund[]
@@ -62,7 +54,7 @@ export type Bookings = {
 function seed(): Bookings {
   return {
     setupComplete: false,
-    enabled: weeklyHours.map(([day]) => day !== 'Sunday'),
+    savedSchedule: seedSchedule(),
     pending: [
       { id: 'priya', name: 'Priya Sharma', handle: '@priya.wellness', history: 'First-time booking',
         since: 'Aug 2026', mode: 'Video', minutes: 30, amount: 1500, day: 'Thu', date: 8,
@@ -100,7 +92,11 @@ export function bookingService(username: string) {
   const key = 'bookings.' + username
   function read(): Bookings {
     const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : seed()
+    if (!raw) return seed()
+    const data: Bookings & { enabled?: boolean[] } = JSON.parse(raw)
+    data.savedSchedule ??= seedSchedule(data.enabled)
+    delete data.enabled
+    return data
   }
 
   // Read after the simulated network delay so another tab can claim a slot.
@@ -114,8 +110,8 @@ export function bookingService(username: string) {
 
   return {
     async load() { await wait(); return read() },
-    save: (enabled: boolean[]) => update(data => {
-      data.enabled = enabled
+    save: (schedule: Schedule) => update(data => {
+      data.savedSchedule = structuredClone(schedule)
       data.setupComplete = true
     }),
     respond: (id: string, details?: Decline) => update(data => {

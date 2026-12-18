@@ -40,7 +40,9 @@ try {
   await capture(1647, 262, 435)
   await link('Use Email').click()
   await link('Use Mobile Number').click()
-  await contact.pressSequentially('987654321')
+  // Both routes use #contact. Wait for the replacement phone field before typing.
+  await page.getByRole('textbox', { name: 'Mobile number' }).pressSequentially('987654321')
+  await expect(contact).toHaveValue('+91 98765 4321')
   await expect(button('Send Code')).toBeDisabled()
   await contact.press('0')
   await expect(contact).toHaveValue('+91 98765 43210')

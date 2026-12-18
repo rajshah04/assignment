@@ -31,8 +31,8 @@ export function SidePanel(props: OverlayProps) {
   return <Modal {...props} panel />
 }
 
-export function Toast({ children, onDismiss, onUndo, busy, duration = toastDuration }: {
-  children: ReactNode; onDismiss: () => void; onUndo?: () => void; busy?: boolean; duration?: number
+export function Toast({ children, onDismiss, onUndo, success, busy, duration = toastDuration }: {
+  children: ReactNode; onDismiss: () => void; onUndo?: () => void; success?: boolean; busy?: boolean; duration?: number
 }) {
   useEffect(() => {
     if (busy) return
@@ -41,7 +41,7 @@ export function Toast({ children, onDismiss, onUndo, busy, duration = toastDurat
   }, [onDismiss, busy, duration])
   return (
     <div role="status" className="bk-toast">
-      {onUndo && <span aria-hidden />}{children}
+      {(onUndo || success) && <span aria-hidden />}{children}
       {onUndo && <button disabled={busy} onClick={onUndo}>{busy ? 'Restoring…' : 'Undo'}</button>}
     </div>
   )

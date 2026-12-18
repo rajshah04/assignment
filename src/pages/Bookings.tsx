@@ -11,7 +11,7 @@ import { NotificationHost, CancelCalls, Overview, Lobby } from '../features/book
 import '../theme/bookings.css'
 import '../theme/calls.css'
 
-type Notice = { text: string; refund?: Refund }
+type Notice = { text: string; availability?: boolean; refund?: Refund }
 
 export function BookingsPage() {
   const navigate = useNavigate()
@@ -30,6 +30,12 @@ export function BookingsPage() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<Notice>()
   const dismiss = useCallback(() => setNotice(undefined), [])
+  useEffect(() => {
+    if (notice?.availability && !availability) {
+      const timer = setTimeout(dismiss, 0)
+      return () => clearTimeout(timer)
+    }
+  }, [notice, availability, dismiss])
   const current = data?.pending.find(item => item.id === match?.params.id)
   const active = data?.setupComplete ? current : undefined
 
@@ -71,8 +77,8 @@ export function BookingsPage() {
     })
   }
 
-  function save(days: boolean[]) {
-    void run(() => service.save(days), () => navigate('/bookings', { replace: true }))
+  function save(schedule: Bookings['savedSchedule']) {
+    void run(() => service.save(schedule), () => setNotice({ availability: true, text: 'Availability saved · Your booked calls stay as they are' }))
   }
 
   const upcoming = data?.setupComplete ? data.upcoming.filter(call => !timing(call, now).ended) : []
@@ -101,14 +107,14 @@ export function BookingsPage() {
       {!data ? <p role="status">Loading bookings…</p>
         : home ? <Overview />
         : lobby ? <Lobby call={upcoming.find(call => call.id === lobby.params.id)} now={now} enter={enter} />
-        : availability ? <Availability enabled={data.enabled} save={save} busy={busy} />
+        : availability ? <Availability savedSchedule={data.savedSchedule} saved={!!notice?.availability} save={save} busy={busy} />
         : !data.setupComplete ? <FirstVisit />
         : <Calls data={{ ...data, upcoming }} now={now} enter={enter} bulk={bulk} cancel={() => setConfirming(true)} active={active} decline={decline} busy={busy} accept={respond} />}
       {active && <RequestOverlay key={location.pathname} request={active} decline={decline} busy={busy}
         close={() => navigate(location.state?.returnTo || '/bookings', { replace: true })}
         openDecline={() => navigate(location.pathname + '/decline', { replace: true, state: { returnTo: location.pathname } })}
         respond={respond} />}
-      {notice && !active && !availability && <Toast onDismiss={dismiss} busy={busy}
+      {notice && !active && availability === !!notice.availability && <Toast success={notice.availability} onDismiss={dismiss} busy={busy}
         onUndo={refund ? () => run(() => service.undo(refund), dismiss) : undefined}>{notice.text}</Toast>}
     </Dashboard>
   )
